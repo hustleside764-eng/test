@@ -442,17 +442,25 @@ function mische(liste, rand) {
 }
 
 /* Fragen deterministisch aus dem Datum (Daily) bzw. Datum + Runde (Infinite). */
-function fragenFuerTag(datum) {
+function frageIndizesFuerTag(datum) {
   const rand = zufallAus(hashString(datum + '|daily'));
   const reihenfolge = mische(FRAGEN.map((_, i) => i), rand);
-  return reihenfolge.slice(0, FRAGEN_PRO_RUNDE).map((i) => FRAGEN[i]);
+  return reihenfolge.slice(0, FRAGEN_PRO_RUNDE);
 }
 
-function fragenFuerRunde(datum, runde) {
+function frageIndizesFuerRunde(datum, runde) {
   const rand = zufallAus(hashString(datum + '|infinite|' + runde));
   const reihenfolge = mische(FRAGEN.map((_, i) => i), rand);
   const start = (runde - 1) * FRAGEN_PRO_RUNDE;
-  return reihenfolge.slice(start, start + FRAGEN_PRO_RUNDE).map((i) => FRAGEN[i]);
+  return reihenfolge.slice(start, start + FRAGEN_PRO_RUNDE);
+}
+
+function fragenFuerTag(datum) {
+  return frageIndizesFuerTag(datum).map((i) => FRAGEN[i]);
+}
+
+function fragenFuerRunde(datum, runde) {
+  return frageIndizesFuerRunde(datum, runde).map((i) => FRAGEN[i]);
 }
 
 function normalisiere(text) {
@@ -796,14 +804,29 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     zeichneMesser(0);
 
     if (modus === 'daily') {
-      spiel.fragen = fragenFuerTag(spiel.datum);
+      const gespeichert = lese(KEY_DAILY + spiel.datum);
+      if (gespeichert && typeof gespeichert.meter === 'number') {
+        initWelt(spiel.datum, modus);
+        initTon();
+        zeichneMesser(gespeichert.meter);
+        welt.pixiMeter = gespeichert.meter;
+        zeigeErgebnis(gespeichert);
+        return;
+      }
+      spiel.frageIndizes = frageIndizesFuerTag(spiel.datum);
+      spiel.fragen = spiel.frageIndizes.map((i) => FRAGEN[i]);
     } else {
       spiel.runde = (lese(KEY_INFINITE + spiel.datum) || 0) + 1;
       if (spiel.runde > MAX_RUNDEN_INFINITE) {
         window.location.href = 'index.html';
         return;
       }
-      spiel.fragen = fragenFuerRunde(spiel.datum, spiel.runde);
+      spiel.frageIndizes = frageIndizesFuerRunde(spiel.datum, spiel.runde);
+      spiel.fragen = spiel.frageIndizes.map((i) => FRAGEN[i]);
+    }
+
+    if (ladeLauf()) {
+      elemente.fortschritt.className = '';
     }
 
     stelleFrage();
@@ -906,6 +929,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     if (spiel.index >= FRAGEN_PRO_RUNDE) {
       zeigeErgebnis();
     } else {
+      speichereLauf();
       stelleFrage();
     }
   }
@@ -922,17 +946,94 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     elemente.messerZone.textContent = zoneFuerMeter(meter).name;
   }
 
-  function zeigeErgebnis() {
-    const zone = zoneFuerMeter(spiel.meter);
+  function zeigeErgebnis(vorhanden) {
+    const zeilen = vorhanden ? vorhanden.zeilen : spiel.zeilen;
+    const meter = vorhanden ? vorhanden.meter : spiel.meter;
+    const zone = zoneFuerMeter(meter);
+
+    if (!vorhanden) {
+      if (spiel.modus === 'daily') {
+        schreibe(KEY_DAILY + spiel.datum, { meter, zeilen });
+      } else {
+        schreibe(KEY_INFINITE + spiel.datum, spiel.runde);
+      }
+      loesche(KEY_LAUF);
+    }
+
     elemente.frage.hidden = true;
     elemente.eingabe.hidden = true;
     elemente.timer.hidden = true;
     elemente.fortschritt.hidden = true;
-    elemente.status.hidden = false;
-    elemente.status.textContent = spiel.meter + ' m · ' + zone.name;
-    elemente.status.className = 'akzent';
+    elemente.status.hidden = true;
+    elemente.ergebnis.hidden = false;
+
+    const zahl = String(meter);
+    const skala = 6;
+    const breite = Math.max(pixelTextBreite(zahl, skala), 8 * skala);
+    const ergebnisCanvas = ctxVon('ergebnis-meter', breite, 7 * skala);
+    skaliereCanvas(ergebnisCanvas.canvas, breite, 7 * skala);
+    ergebnisCanvas.ctx.clearRect(0, 0, breite, 7 * skala);
+    pixelText(ergebnisCanvas.ctx, zahl, 0, 0, skala, FARBEN.text);
+
     elemente.messerZone.textContent = zone.name;
-    zeichneMesser(spiel.meter);
+    document.getElementById('ergebnis-zone').textContent = zone.name;
+
+    const liste = document.getElementById('ergebnis-zeilen');
+    liste.innerHTML = '';
+    for (const zeile of zeilen) {
+      const punkt = document.createElement('li');
+      if (zeile) {
+        punkt.textContent = zeile.antwort + ' · ' + zeile.stufe + ' · +' + zeile.meter + ' m';
+      } else {
+        punkt.textContent = 'Nicht beantwortet · Nicht beantwortet · +0 m';
+      }
+      liste.appendChild(punkt);
+    }
+
+    const btnStart = document.getElementById('btn-start');
+    btnStart.replaceWith(btnStart.cloneNode(true));
+    document.getElementById('btn-start').addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+
+    const btnNaechste = document.getElementById('btn-naechste');
+    if (spiel.modus === 'infinite' && !vorhanden && spiel.runde < MAX_RUNDEN_INFINITE) {
+      btnNaechste.hidden = false;
+      btnNaechste.replaceWith(btnNaechste.cloneNode(true));
+      document.getElementById('btn-naechste').addEventListener('click', () => {
+        window.location.href = 'daily-dive.html?modus=infinite';
+      });
+    } else {
+      btnNaechste.hidden = true;
+    }
+  }
+
+  /* ---- Fortsetzen nach Neuladen ---- */
+  function speichereLauf() {
+    schreibe(KEY_LAUF, {
+      modus: spiel.modus,
+      datum: spiel.datum,
+      runde: spiel.runde,
+      index: spiel.index,
+      meter: spiel.meter,
+      zeilen: spiel.zeilen,
+      frageIndizes: spiel.frageIndizes,
+    });
+  }
+
+  function ladeLauf() {
+    const lauf = lese(KEY_LAUF);
+    if (!lauf || lauf.datum !== spiel.datum) return false;
+    if (lauf.modus !== spiel.modus) return false;
+    if (lauf.modus === 'infinite' && lauf.runde !== spiel.runde) return false;
+    if (!Array.isArray(lauf.frageIndizes) || lauf.index >= FRAGEN_PRO_RUNDE) return false;
+    spiel.runde = lauf.runde;
+    spiel.frageIndizes = lauf.frageIndizes;
+    spiel.fragen = lauf.frageIndizes.map((i) => FRAGEN[i]);
+    spiel.index = lauf.index;
+    spiel.meter = lauf.meter || 0;
+    spiel.zeilen = lauf.zeilen || [];
+    return true;
   }
 
   /* ---- Welt: Schacht von 0 bis 840 m, Zonen, Bewohner, Pixi ---- */
