@@ -369,7 +369,7 @@ const BEWOHNER = {
 
 /* ---- Datum (Berlin) ---- */
 function berlinDatum(d = new Date()) {
-  return new Intl.DateTimeFormat('de-CA', {
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Berlin',
     year: 'numeric',
     month: '2-digit',
@@ -441,16 +441,31 @@ function mische(liste, rand) {
   return kopie;
 }
 
-/* Fragen deterministisch aus dem Datum (Daily) bzw. Datum + Runde (Infinite). */
+/* Fragen deterministisch aus dem Datum (Daily) bzw. Datum + Runde (Infinite).
+   Der Pool wird vorher auf eindeutige Fragetexte verkuerzt, damit an einem
+   Tag keine Frage zweimal kommt. */
+function eindeutigeIndizes() {
+  const gesehen = new Set();
+  const indizes = [];
+  FRAGEN.forEach((frage, i) => {
+    const schluessel = normalisiere(frage.f);
+    if (!gesehen.has(schluessel)) {
+      gesehen.add(schluessel);
+      indizes.push(i);
+    }
+  });
+  return indizes;
+}
+
 function frageIndizesFuerTag(datum) {
   const rand = zufallAus(hashString(datum + '|daily'));
-  const reihenfolge = mische(FRAGEN.map((_, i) => i), rand);
+  const reihenfolge = mische(eindeutigeIndizes(), rand);
   return reihenfolge.slice(0, FRAGEN_PRO_RUNDE);
 }
 
 function frageIndizesFuerRunde(datum, runde) {
-  const rand = zufallAus(hashString(datum + '|infinite|' + runde));
-  const reihenfolge = mische(FRAGEN.map((_, i) => i), rand);
+  const rand = zufallAus(hashString(datum + '|infinite'));
+  const reihenfolge = mische(eindeutigeIndizes(), rand);
   const start = (runde - 1) * FRAGEN_PRO_RUNDE;
   return reihenfolge.slice(start, start + FRAGEN_PRO_RUNDE);
 }
@@ -1714,8 +1729,9 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       ['Stufe 4 auslösen', () => testFall(3)],
       ['Stufe 5 auslösen', () => testFall(4)],
       ['Zonen durchfallen', () => {
+        const ziel = Math.max(840, spiel.meter) + (spiel.meter >= 840 ? 120 : 0);
         if (typeof weltFaelle === 'function') {
-          weltFaelle(spiel.meter, 840, 4, () => zeichneMesser(840));
+          weltFaelle(spiel.meter, ziel, 4, () => zeichneMesser(ziel));
         }
       }],
     ];
