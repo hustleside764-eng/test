@@ -91,9 +91,9 @@ gleich('Maximum pro Runde: 840 Meter', s.STUFEN[4].meter * 7, 840);
 /* 6. Fall: Strecke und Dauer */
 gleich('Fallstrecke 120 m = 480 Pixel', s.fallstreckePx(120), 480);
 gleich('Pixel pro Meter = 4', s.PIXEL_PRO_METER, 4);
-gleich('Dauer 10 m', s.dauerFuerMeter(10), 500 + 10 * 16);
-gleich('Dauer 120 m', s.dauerFuerMeter(120), 500 + 120 * 16);
-gleich('Dauer 1 m', s.dauerFuerMeter(1), 500 + 16);
+gleich('Dauer 10 m', s.dauerFuerMeter(10), 500 + 10 * 22);
+gleich('Dauer 120 m', s.dauerFuerMeter(120), 500 + 120 * 22);
+gleich('Dauer 1 m', s.dauerFuerMeter(1), 500 + 22);
 pruefe('Dauer Maximum geklemmt', s.dauerFuerMeter(500) <= 3200);
 gleich('Bilddrate 12 fps', s.BILDRATE_FPS, 12);
 

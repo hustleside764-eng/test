@@ -14,7 +14,7 @@ const FRAME_MS = 1000 / BILDRATE_FPS;
 const FRAGEN_PRO_RUNDE = 7;
 const TIMER_SEKUNDEN = 20;
 const DAUER_MIN_MS = 500;
-const DAUER_MS_PRO_METER = 16;
+const DAUER_MS_PRO_METER = 22;
 const DAUER_MAX_MS = 3200;
 const MAX_RUNDEN_INFINITE = 3;
 const PUNKTE_PRO_METER = 10;
@@ -1184,7 +1184,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   }
 
   /* ---- Fallanimation (Herzstück) ---- */
-  const GESCHWINDIGKEITSLINIEN_STUFE = [0, 0, 2, 4, 8];
+  const GESCHWINDIGKEITSLINIEN_STUFE = [0, 0, 4, 8, 16];
   const WACKELN_STUFE = [0, 0, 1, 3, 5];
   const STAUB_STUFE = [6, 8, 12, 18, 24];
   const RINGE_STUFE = [0, 1, 2, 2, 3];
