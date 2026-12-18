@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiefenrausch</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="welt" aria-hidden="true"></canvas>
+
+<div id="ui">
+  <aside id="messer">
+    <canvas id="messer-zahl"></canvas>
+    <div id="messer-zone"></div>
+  </aside>
+  <section id="mitte">
+    <p id="frage"></p>
+    <input id="eingabe" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Antwort ...">
+    <p id="status" hidden></p>
+    <div id="timer" aria-hidden="true"></div>
+    <div id="fortschritt" aria-hidden="true"></div>
+  </section>
+</div>
+
+<button id="ton" type="button" aria-label="Ton an oder aus">
+  <canvas id="ton-symbol"></canvas>
+</button>
+
+<section id="ergebnis" hidden>
+  <canvas id="ergebnis-meter"></canvas>
+  <p id="ergebnis-zone"></p>
+  <ol id="ergebnis-zeilen"></ol>
+  <div class="ergebnis-aktionen">
+    <button id="btn-start" class="pixel-btn" type="button">Startseite</button>
+    <button id="btn-naechste" class="pixel-btn" type="button" hidden>Nächste Runde</button>
+  </div>
+</section>
+
+<div id="dev" hidden></div>
+
+<script src="script.js"></script>
+</body>
+</html>

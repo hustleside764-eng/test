@@ -96,3 +96,239 @@ canvas {
 .pixel-btn:disabled .btn-hinweis {
   color: var(--fehler);
 }
+
+/* ---- Spielseite ---- */
+#welt {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  pointer-events: none;
+}
+
+#mitte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px;
+  text-align: center;
+}
+
+#frage {
+  font-size: 16px;
+  max-width: 480px;
+  line-height: 1.6;
+  background: rgba(3, 10, 18, 0.6);
+  border: 4px solid var(--text);
+  padding: 16px;
+}
+
+#eingabe {
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 16px;
+  color: var(--text);
+  background: rgba(3, 10, 18, 0.6);
+  border: 4px solid var(--akzent);
+  padding: 12px;
+  width: 280px;
+  outline: none;
+  text-align: center;
+}
+
+#eingabe::placeholder {
+  color: var(--text);
+  opacity: 0.4;
+}
+
+#eingabe.fehler {
+  border-color: var(--fehler);
+  color: var(--fehler);
+}
+
+#status {
+  font-size: 16px;
+  min-height: 20px;
+}
+
+#status.akzent { color: var(--akzent); }
+#status.fehler { color: var(--fehler); }
+
+#timer {
+  display: flex;
+  gap: 4px;
+}
+
+#timer span {
+  width: 8px;
+  height: 12px;
+  background: var(--text);
+}
+
+#timer span.warnung {
+  background: var(--fehler);
+}
+
+#timer span.leer {
+  background: transparent;
+  border: 2px solid rgba(232, 244, 248, 0.3);
+}
+
+#fortschritt {
+  display: flex;
+  gap: 12px;
+}
+
+#fortschritt span {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--text);
+}
+
+#fortschritt span.fertig {
+  background: var(--akzent);
+  border-color: var(--akzent);
+}
+
+/* Tiefenmesser */
+#messer {
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-right: 4px solid var(--text);
+  background: rgba(3, 10, 18, 0.4);
+}
+
+#messer-zone {
+  font-size: 12px;
+  color: var(--akzent);
+  text-align: center;
+  padding: 0 8px;
+}
+
+/* Ton-Schalter */
+#ton {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  background: rgba(3, 10, 18, 0.6);
+  border: 4px solid var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#ton:active {
+  transform: translateY(4px);
+}
+
+#ton.aus {
+  border-color: var(--fehler);
+}
+
+/* Ergebnis */
+#ergebnis {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: var(--wasser5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  text-align: center;
+  padding: 16px;
+}
+
+#ergebnis-zone {
+  font-size: 16px;
+  color: var(--akzent);
+}
+
+#ergebnis-zeilen {
+  list-style: none;
+  font-size: 16px;
+  line-height: 2;
+}
+
+.ergebnis-aktionen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+/* Entwicklerpanel */
+#dev {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(3, 10, 18, 0.8);
+  border: 4px solid var(--akzent);
+  padding: 8px;
+}
+
+#dev button {
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 12px;
+  color: var(--akzent);
+  background: transparent;
+  border: 2px solid var(--akzent);
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+#dev[hidden] {
+  display: none;
+}
+
+/* Handy: Tiefenmesser als schmale Leiste oben */
+@media (max-width: 600px) {
+  #ui {
+    flex-direction: column;
+  }
+
+  #messer {
+    width: 100%;
+    flex-direction: row;
+    justify-content: center;
+    border-right: none;
+    border-bottom: 4px solid var(--text);
+    gap: 16px;
+    padding: 8px 0;
+  }
+
+  #frage {
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  #eingabe {
+    width: 240px;
+  }
+}
