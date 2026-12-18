@@ -1178,7 +1178,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   }
 
   /* ---- Fallanimation (Herzstück) ---- */
-  const GESCHWINDIGKEITSLINIEN_STUFE = [0, 0, 4, 8, 16];
+  const GESCHWINDIGKEITSLINIEN_STUFE = [0, 0, 2, 4, 8];
   const WACKELN_STUFE = [0, 0, 1, 3, 5];
   const STAUB_STUFE = [6, 8, 12, 18, 24];
   const RINGE_STUFE = [0, 1, 2, 2, 3];
