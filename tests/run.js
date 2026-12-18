@@ -91,20 +91,38 @@ gleich('Maximum pro Runde: 840 Meter', s.STUFEN[4].meter * 7, 840);
 /* 6. Fall: Strecke und Dauer */
 gleich('Fallstrecke 120 m = 480 Pixel', s.fallstreckePx(120), 480);
 gleich('Pixel pro Meter = 4', s.PIXEL_PRO_METER, 4);
-gleich('Dauer 10 m', s.dauerFuerMeter(10), 500 + 10 * 16);
-gleich('Dauer 120 m', s.dauerFuerMeter(120), 500 + 120 * 16);
-gleich('Dauer 1 m', s.dauerFuerMeter(1), 500 + 16);
-pruefe('Dauer Maximum geklemmt', s.dauerFuerMeter(500) <= 3200);
-gleich('Bilddrate 12 fps', s.BILDRATE_FPS, 12);
+gleich('Dauer 10 m', s.dauerFuerMeter(10), 500 + 10 * 33);
+gleich('Dauer 120 m', s.dauerFuerMeter(120), 500 + 120 * 33);
+gleich('Dauer 1 m', s.dauerFuerMeter(1), 500 + 33);
+pruefe('Dauer Maximum geklemmt', s.dauerFuerMeter(500) <= 4800);
+gleich('Bilddrate 30 fps', s.BILDRATE_FPS, 30);
 
 /* 7. Fragenpool */
 pruefe('Mindestens 120 Fragen', s.FRAGEN.length >= 120);
 pruefe('pruefeFragen besteht', s.pruefeFragen() === true);
 let alleImBereich = true;
 for (const frage of s.FRAGEN) {
-  if (frage.a.length < 12 || frage.a.length > 25) alleImBereich = false;
+  if (frage.a.length < 22 || frage.a.length > 32) alleImBereich = false;
 }
-pruefe('Je 12 bis 25 Antworten', alleImBereich);
+pruefe('Je 22 bis 32 Antworten', alleImBereich);
+
+/* Synonyme: Ziel muss in den Antworten liegen, Quelle darf nicht selbst Antwort sein */
+let alleSynOk = true;
+for (const frage of s.FRAGEN) {
+  if (!frage.syn) continue;
+  const antworten = new Set(frage.a.map(s.normalisiere));
+  for (const [von, zu] of Object.entries(frage.syn)) {
+    if (!antworten.has(s.normalisiere(zu)) || antworten.has(s.normalisiere(von))) alleSynOk = false;
+  }
+}
+pruefe('Synonyme gueltig', alleSynOk);
+pruefe('Synonym-Treffer ueber alt-Feld', (() => {
+  const frage = s.FRAGEN.find((f) => f.syn && Object.keys(f.syn).length > 0);
+  if (!frage) return false;
+  const von = Object.keys(frage.syn)[0];
+  const liste = s.antwortenVon(frage);
+  return s.findeTreffer(liste, von) !== null && s.findeTreffer(liste, von.toUpperCase()) !== null;
+})());
 
 /* 8. Prozent-Schätzwerte */
 const prozent = s.antwortenVon({ a: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'] });
