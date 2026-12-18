@@ -260,6 +260,10 @@ canvas {
   padding: 16px;
 }
 
+#ergebnis[hidden] {
+  display: none;
+}
+
 #ergebnis-zone {
   font-size: 16px;
   color: var(--akzent);
