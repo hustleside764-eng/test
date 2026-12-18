@@ -23,6 +23,7 @@ Dann `http://localhost:5500` öffnen.
 - `?dev=1` auf der Spielseite zeigt ein Panel zum Auslösen jeder Fallstufe und eines Zonen-Durchfalls.
 - `pruefeFragen()` in der Browser-Konsole prüft den Fragenpool.
 - Tests ohne Abhängigkeiten: `node tests/run.js`
+- E2E mit Playwright (Dev-Werkzeug): `node tests/e2e.js` – benötigt einen laufenden Server auf Port 5500 sowie `npm i playwright` und `npx playwright install`
 
 ## Technik
 
