@@ -9,7 +9,7 @@ const SPIELNAME = 'Tiefenrausch';
 
 /* ---- Zentrale Konstanten ---- */
 const PIXEL_PRO_METER = 4;
-const BILDRATE_FPS = 12;
+const BILDRATE_FPS = 30;
 const FRAME_MS = 1000 / BILDRATE_FPS;
 const FRAGEN_PRO_RUNDE = 7;
 const TIMER_SEKUNDEN = 20;
@@ -737,11 +737,11 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
 
     const skala = 4;
     const px = Math.round((canvas.width / 2 - 6 * skala) / 4) * 4;
-    const schweben = Math.sin(hintergrund.frameZaehler / 24) * 8;
+    const schweben = Math.sin(hintergrund.frameZaehler / 60) * 8;
     const py = Math.round((canvas.height * 0.16 - 6 * skala + schweben) / 4) * 4;
-    const bild = hintergrund.frameZaehler % 64 < 6
+    const bild = hintergrund.frameZaehler % 160 < 15
       ? PIXI_BILDER.blinzeln[0]
-      : PIXI_BILDER.schweben[Math.floor(hintergrund.frameZaehler / 16) % 2];
+      : PIXI_BILDER.schweben[Math.floor(hintergrund.frameZaehler / 40) % 2];
     zeichneSprite(ctx, bild, PIXI_FARBE, px, py, skala);
 
     window.requestAnimationFrame((t) => hintergrundSchritt(canvas, t));
@@ -1236,7 +1236,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
 
     const pixiSkala = 4;
     const pixiX = runde4(b / 2 - 6 * pixiSkala);
-    const pixiY = runde4(h / 2 - 12 * pixiSkala + (welt.laeuft ? Math.sin(welt.frameZaehler / 16) * 4 : 0));
+    const pixiY = runde4(h / 2 - 12 * pixiSkala + (welt.laeuft ? Math.sin(welt.frameZaehler / 40) * 4 : 0));
     zeichneSprite(ctx, welt.pixiBild, PIXI_FARBE, pixiX, pixiY, pixiSkala);
   }
 
@@ -1824,9 +1824,9 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
         fallSchritt(zeit);
       } else {
         welt.kameraMeter = welt.pixiMeter;
-        welt.pixiBild = welt.frameZaehler % 96 < 6
+        welt.pixiBild = welt.frameZaehler % 240 < 15
           ? PIXI_BILDER.blinzeln[0]
-          : PIXI_BILDER.schweben[Math.floor(welt.frameZaehler / 24) % 2];
+          : PIXI_BILDER.schweben[Math.floor(welt.frameZaehler / 60) % 2];
         zeichneWelt();
       }
     }

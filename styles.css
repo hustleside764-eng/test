@@ -249,7 +249,7 @@ canvas {
 }
 
 #frage-box.versinkt {
-  animation: box-versinken 0.9s steps(9) forwards;
+  animation: box-versinken 0.9s cubic-bezier(0.55, 0, 1, 0.45) forwards;
 }
 
 #frage-box[hidden] {
@@ -266,7 +266,7 @@ canvas {
 }
 
 #frage-box.rein {
-  animation: box-faellt-rein 0.7s steps(7);
+  animation: box-faellt-rein 0.7s cubic-bezier(0.3, 0.7, 0.4, 1);
 }
 
 /* ---- Eingabeleiste unten ---- */
