@@ -730,6 +730,237 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
 
   if (document.getElementById('titel')) {
     initStartseite();
+  } else if (document.getElementById('ui')) {
+    initSpielseite();
+  }
+
+  /* ---- Spielseite: Ablauf, Timer, Eingabe ---- */
+  const spiel = {
+    modus: null,
+    datum: null,
+    runde: 1,
+    fragen: [],
+    index: 0,
+    meter: 0,
+    zeilen: [],
+    verbleibend: TIMER_SEKUNDEN,
+    timerId: null,
+    fragenStart: null,
+  };
+
+  let elemente = null;
+
+  function initSpielseite() {
+    const params = new URLSearchParams(window.location.search);
+    const modus = params.get('modus');
+    if (modus !== 'daily' && modus !== 'infinite') {
+      window.location.href = 'index.html';
+      return;
+    }
+    spiel.modus = modus;
+    spiel.datum = berlinDatum();
+
+    elemente = {
+      frage: document.getElementById('frage'),
+      eingabe: document.getElementById('eingabe'),
+      status: document.getElementById('status'),
+      timer: document.getElementById('timer'),
+      fortschritt: document.getElementById('fortschritt'),
+      messerZahl: document.getElementById('messer-zahl'),
+      messerZone: document.getElementById('messer-zone'),
+      welt: document.getElementById('welt'),
+      ergebnis: document.getElementById('ergebnis'),
+      dev: document.getElementById('dev'),
+    };
+
+    for (let i = 0; i < TIMER_SEKUNDEN; i++) {
+      elemente.timer.appendChild(document.createElement('span'));
+    }
+    for (let i = 0; i < FRAGEN_PRO_RUNDE; i++) {
+      elemente.fortschritt.appendChild(document.createElement('span'));
+    }
+
+    elemente.eingabe.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        pruefeEingabe();
+      }
+    });
+
+    if (params.get('dev') === '1') {
+      initDevPanel();
+    }
+
+    if (modus === 'daily') {
+      spiel.fragen = fragenFuerTag(spiel.datum);
+    } else {
+      spiel.runde = (lese(KEY_INFINITE + spiel.datum) || 0) + 1;
+      if (spiel.runde > MAX_RUNDEN_INFINITE) {
+        window.location.href = 'index.html';
+        return;
+      }
+      spiel.fragen = fragenFuerRunde(spiel.datum, spiel.runde);
+    }
+
+    stelleFrage();
+  }
+
+  function stelleFrage() {
+    const frage = spiel.fragen[spiel.index];
+    elemente.frage.textContent = frage.f;
+    elemente.eingabe.value = '';
+    elemente.eingabe.classList.remove('fehler');
+    zeigeStatus('');
+    spiel.verbleibend = TIMER_SEKUNDEN;
+    spiel.fragenStart = Date.now();
+    aktualisiereTimer();
+    aktualisiereFortschritt();
+    elemente.eingabe.focus();
+    clearInterval(spiel.timerId);
+    spiel.timerId = setInterval(timerTick, 1000);
+  }
+
+  function timerTick() {
+    spiel.verbleibend--;
+    aktualisiereTimer();
+    if (spiel.verbleibend <= 0) {
+      clearInterval(spiel.timerId);
+      spiel.timerId = null;
+      zeitAbgelaufen();
+    }
+  }
+
+  function aktualisiereTimer() {
+    const bloecke = elemente.timer.children;
+    for (let i = 0; i < bloecke.length; i++) {
+      bloecke[i].className = i < spiel.verbleibend
+        ? (spiel.verbleibend <= 5 ? 'warnung' : '')
+        : 'leer';
+    }
+  }
+
+  function aktualisiereFortschritt() {
+    const punkte = elemente.fortschritt.children;
+    for (let i = 0; i < punkte.length; i++) {
+      punkte[i].className = i < spiel.index ? 'fertig' : '';
+    }
+  }
+
+  function zeigeStatus(text, art) {
+    elemente.status.hidden = !text;
+    elemente.status.textContent = text;
+    elemente.status.className = art || '';
+  }
+
+  function pruefeEingabe() {
+    if (spiel.timerId === null) return;
+    const frage = spiel.fragen[spiel.index];
+    const treffer = findeTreffer(antwortenVon(frage), elemente.eingabe.value);
+    if (!treffer) {
+      elemente.eingabe.classList.add('fehler');
+      zeigeStatus('Nicht erkannt', 'fehler');
+      return;
+    }
+    clearInterval(spiel.timerId);
+    spiel.timerId = null;
+    elemente.eingabe.classList.remove('fehler');
+    const stufe = stufeFuer(treffer.prozent);
+    const stufeIndex = STUFEN.indexOf(stufe);
+    const meterAlt = spiel.meter;
+    const meterNeu = meterAlt + stufe.meter;
+    spiel.zeilen.push({ antwort: treffer.name, stufe: stufe.name, meter: stufe.meter });
+    zeigeStatus(stufe.name.toUpperCase() + ' +' + stufe.meter + ' m', 'akzent');
+    nachAntwort(meterAlt, meterNeu, stufeIndex);
+  }
+
+  function zeitAbgelaufen() {
+    spiel.zeilen.push(null);
+    zeigeStatus('Nicht beantwortet', 'fehler');
+    elemente.eingabe.classList.add('fehler');
+    nachAntwort(spiel.meter, spiel.meter, -1);
+  }
+
+  /* Uebergang an die Welt (Schritt 6: Fallanimation). Ohne Welt: direkt weiter. */
+  function nachAntwort(meterAlt, meterNeu, stufeIndex) {
+    spiel.meter = meterNeu;
+    zeichneMesser(spiel.meter);
+    if (typeof weltFaelle === 'function' && stufeIndex >= 0) {
+      weltFaelle(meterAlt, meterNeu, stufeIndex, () => weiter());
+    } else {
+      window.setTimeout(weiter, 700);
+    }
+  }
+
+  function weiter() {
+    spiel.index++;
+    aktualisiereFortschritt();
+    if (spiel.index >= FRAGEN_PRO_RUNDE) {
+      zeigeErgebnis();
+    } else {
+      stelleFrage();
+    }
+  }
+
+  /* ---- Tiefenmesser ---- */
+  function zeichneMesser(meter) {
+    const zahl = String(meter);
+    const skala = 2;
+    const breite = Math.max(pixelTextBreite(zahl, skala), 8 * skala);
+    const { canvas, ctx } = ctxVon('messer-zahl', breite, 7 * skala);
+    skaliereCanvas(canvas, breite, 7 * skala);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pixelText(ctx, zahl, 0, 0, skala, FARBEN.text);
+    elemente.messerZone.textContent = zoneFuerMeter(meter).name;
+  }
+
+  function zeigeErgebnis() {
+    const zone = zoneFuerMeter(spiel.meter);
+    elemente.frage.hidden = true;
+    elemente.eingabe.hidden = true;
+    elemente.timer.hidden = true;
+    elemente.fortschritt.hidden = true;
+    elemente.status.hidden = false;
+    elemente.status.textContent = spiel.meter + ' m · ' + zone.name;
+    elemente.status.className = 'akzent';
+    elemente.messerZone.textContent = zone.name;
+    zeichneMesser(spiel.meter);
+  }
+
+  function initDevPanel() {
+    elemente.dev.hidden = false;
+    const aktionen = [
+      ['Stufe 1 auslösen', () => testFall(0)],
+      ['Stufe 2 auslösen', () => testFall(1)],
+      ['Stufe 3 auslösen', () => testFall(2)],
+      ['Stufe 4 auslösen', () => testFall(3)],
+      ['Stufe 5 auslösen', () => testFall(4)],
+      ['Zonen durchfallen', () => {
+        if (typeof weltFaelle === 'function') {
+          weltFaelle(spiel.meter, 840, 4, () => zeichneMesser(840));
+        }
+      }],
+    ];
+    for (const [text, aktion] of aktionen) {
+      const knopf = document.createElement('button');
+      knopf.type = 'button';
+      knopf.textContent = text;
+      knopf.addEventListener('click', () => {
+        elemente.eingabe.blur();
+        aktion();
+      });
+      elemente.dev.appendChild(knopf);
+    }
+  }
+
+  function testFall(stufeIndex) {
+    const stufe = STUFEN[stufeIndex];
+    const meterAlt = spiel.meter;
+    const meterNeu = meterAlt + stufe.meter;
+    if (typeof weltFaelle === 'function') {
+      weltFaelle(meterAlt, meterNeu, stufeIndex, () => zeichneMesser(meterNeu));
+    } else {
+      zeichneMesser(meterNeu);
+    }
   }
 }
 
