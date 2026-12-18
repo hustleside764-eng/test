@@ -791,6 +791,9 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       initDevPanel();
     }
 
+    initWelt(spiel.datum, modus);
+    zeichneMesser(0);
+
     if (modus === 'daily') {
       spiel.fragen = fragenFuerTag(spiel.datum);
     } else {
@@ -924,6 +927,152 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     elemente.status.className = 'akzent';
     elemente.messerZone.textContent = zone.name;
     zeichneMesser(spiel.meter);
+  }
+
+  /* ---- Welt: Schacht von 0 bis 840 m, Zonen, Bewohner, Pixi ---- */
+  const ZONENGRENZEN = ZONEN.slice(1).map((z) => z.ab);
+
+  const welt = {
+    canvas: null,
+    ctx: null,
+    kameraMeter: 0,
+    pixiMeter: 0,
+    pixiBild: PIXI_BILDER.schweben[0],
+    frameZaehler: 0,
+    letzterFrame: 0,
+    blasen: [],
+    bewohner: [],
+    fernDeko: [],
+    mittelDeko: [],
+    laeuft: false,
+  };
+
+  function initWelt(datum, modus) {
+    welt.canvas = elemente.welt;
+    const passeAn = () => {
+      welt.canvas.width = window.innerWidth;
+      welt.canvas.height = window.innerHeight;
+      welt.ctx = welt.canvas.getContext('2d');
+      welt.ctx.imageSmoothingEnabled = false;
+    };
+    passeAn();
+    window.addEventListener('resize', passeAn);
+
+    const rand = zufallAus(hashString(datum + '|' + modus + '|welt'));
+    let meter = 20;
+    const arten = Object.keys(BEWOHNER);
+    while (meter < 900) {
+      welt.bewohner.push({
+        meter,
+        art: arten[Math.floor(rand() * arten.length)],
+        xFaktor: 0.08 + rand() * 0.84,
+        richtung: rand() < 0.5 ? -1 : 1,
+      });
+      meter += 20 + Math.floor(rand() * 21);
+    }
+    for (let i = 0; i < 220; i++) {
+      welt.fernDeko.push({ x: rand(), y: rand() * 4200 });
+      welt.mittelDeko.push({ x: rand(), y: rand() * 4200 });
+    }
+    for (let i = 0; i < 10; i++) {
+      welt.blasen.push({
+        x: rand(),
+        y: rand(),
+        groesse: 2 + Math.floor(rand() * 3) * 2,
+        tempo: 0.2 + rand() * 0.4,
+      });
+    }
+    welt.laeuft = true;
+    window.requestAnimationFrame(weltLoop);
+  }
+
+  function runde4(wert) {
+    return Math.round(wert / 4) * 4;
+  }
+
+  function zeichneWelt() {
+    const ctx = welt.ctx;
+    const b = welt.canvas.width;
+    const h = welt.canvas.height;
+    const kameraPx = welt.kameraMeter * PIXEL_PRO_METER;
+
+    const zone = zoneFuerMeter(welt.kameraMeter);
+    ctx.fillStyle = zone.wasser;
+    ctx.fillRect(0, 0, b, h);
+
+    zeichneEbene(ctx, welt.fernDeko, 0.25, kameraPx, b, h, 'rgba(232,244,248,0.10)');
+    zeichneEbene(ctx, welt.mittelDeko, 0.6, kameraPx, b, h, 'rgba(232,244,248,0.18)');
+
+    for (const grenze of ZONENGRENZEN) {
+      const y = runde4(grenze * PIXEL_PRO_METER - kameraPx + h / 2 - 24);
+      if (y >= -32 && y <= h + 32) {
+        zeichneZonenlinie(ctx, y, b, grenze);
+      }
+    }
+
+    for (const bewohner of welt.bewohner) {
+      const y = runde4(bewohner.meter * PIXEL_PRO_METER - kameraPx + h / 2 - 24);
+      if (y >= -32 && y <= h + 32) {
+        zeichneBewohner(ctx, bewohner, runde4(bewohner.xFaktor * b), y);
+      }
+    }
+
+    for (const blase of welt.blasen) {
+      blase.y -= blase.tempo;
+      if (blase.y < -0.02) blase.y = 1.02;
+      ctx.fillStyle = FARBEN.text;
+      ctx.globalAlpha = 0.25;
+      ctx.fillRect(runde4(blase.x * b), runde4(blase.y * h), blase.groesse, blase.groesse);
+      ctx.globalAlpha = 1;
+    }
+
+    const pixiSkala = 4;
+    const pixiX = runde4(b / 2 - 6 * pixiSkala);
+    const pixiY = runde4(h / 2 - 12 * pixiSkala + (welt.laeuft ? Math.sin(welt.frameZaehler / 16) * 4 : 0));
+    zeichneSprite(ctx, welt.pixiBild, PIXI_FARBE, pixiX, pixiY, pixiSkala);
+  }
+
+  function zeichneEbene(ctx, deko, faktor, kameraPx, b, h, farbe) {
+    ctx.fillStyle = farbe;
+    for (const punkt of deko) {
+      const weltY = punkt.y * PIXEL_PRO_METER * faktor;
+      const y = runde4(weltY - kameraPx * faktor + h / 2);
+      if (y >= -8 && y <= h + 8) {
+        ctx.fillRect(runde4(punkt.x * b), y, 4, 4);
+      }
+    }
+  }
+
+  function zeichneZonenlinie(ctx, y, b, grenze) {
+    ctx.fillStyle = FARBEN.akzent;
+    for (let x = 0; x < b; x += 8) {
+      ctx.fillRect(x, y, 4, 4);
+    }
+    const oberzone = ZONEN.find((z) => z.bis === grenze - 1);
+    if (oberzone) {
+      pixelText(ctx, oberzone.name, 16, y + 8, 1, FARBEN.akzent);
+    }
+  }
+
+  function zeichneBewohner(ctx, bewohner, x, y) {
+    const eintrag = BEWOHNER[bewohner.art];
+    const breite = eintrag.raster[0].length;
+    zeichneSprite(ctx, eintrag.raster, { 1: eintrag.farbe }, x, y, 4);
+    return breite;
+  }
+
+  function weltLoop(zeit) {
+    if (!welt.laeuft) return;
+    if (zeit - welt.letzterFrame >= FRAME_MS) {
+      welt.letzterFrame = zeit;
+      welt.frameZaehler++;
+      welt.kameraMeter = welt.pixiMeter;
+      welt.pixiBild = welt.frameZaehler % 96 < 6
+        ? PIXI_BILDER.blinzeln[0]
+        : PIXI_BILDER.schweben[Math.floor(welt.frameZaehler / 24) % 2];
+      zeichneWelt();
+    }
+    window.requestAnimationFrame(weltLoop);
   }
 
   function initDevPanel() {
