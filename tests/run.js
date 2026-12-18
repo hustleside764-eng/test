@@ -95,7 +95,7 @@ gleich('Dauer 10 m', s.dauerFuerMeter(10), 500 + 10 * 33);
 gleich('Dauer 120 m', s.dauerFuerMeter(120), 500 + 120 * 33);
 gleich('Dauer 1 m', s.dauerFuerMeter(1), 500 + 33);
 pruefe('Dauer Maximum geklemmt', s.dauerFuerMeter(500) <= 4800);
-gleich('Bilddrate 12 fps', s.BILDRATE_FPS, 12);
+gleich('Bilddrate 30 fps', s.BILDRATE_FPS, 30);
 
 /* 7. Fragenpool */
 pruefe('Mindestens 120 Fragen', s.FRAGEN.length >= 120);
