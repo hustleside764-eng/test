@@ -1,8 +1,10 @@
-/* Tiefenrausch – minimalistisches Pixel-Design */
+/* Tiefenrausch – Pixel-Design im Krillion-Stil */
 :root {
   --text: #e8f4f8;
-  --akzent: #ffb347;
+  --teal: #2ec4c4;
+  --pink: #f4507c;
   --fehler: #ff6b6b;
+  --dunkel: #030a12;
   --wasser1: #14405a;
   --wasser2: #0f2f45;
   --wasser3: #0a2033;
@@ -33,6 +35,7 @@ canvas {
   display: block;
 }
 
+/* ---- Startseite ---- */
 #hintergrund {
   position: fixed;
   inset: 0;
@@ -53,16 +56,25 @@ canvas {
 }
 
 #titel {
+  margin-bottom: 8px;
+}
+
+#untertitel {
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--teal);
   margin-bottom: 24px;
+  text-align: center;
+  padding: 0 16px;
 }
 
 .pixel-btn {
   font-family: "Courier New", monospace;
   font-weight: bold;
   font-size: 16px;
-  color: var(--text);
-  background: transparent;
-  border: 4px solid var(--text);
+  color: var(--teal);
+  background: rgba(3, 10, 18, 0.85);
+  border: 4px solid var(--teal);
   padding: 12px 24px;
   min-width: 220px;
   cursor: pointer;
@@ -71,8 +83,8 @@ canvas {
 }
 
 .pixel-btn:hover {
-  border-color: var(--akzent);
-  color: var(--akzent);
+  color: var(--text);
+  border-color: var(--text);
 }
 
 .pixel-btn:active {
@@ -90,14 +102,14 @@ canvas {
   display: block;
   font-size: 12px;
   margin-top: 4px;
-  color: var(--akzent);
+  color: var(--pink);
 }
 
 .pixel-btn:disabled .btn-hinweis {
   color: var(--fehler);
 }
 
-/* ---- Spielseite ---- */
+/* ---- Spielseite: Welt und Scanlines ---- */
 #welt {
   position: fixed;
   inset: 0;
@@ -106,33 +118,194 @@ canvas {
   z-index: 0;
 }
 
+#scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(3, 10, 18, 0.22) 0 2px,
+    transparent 2px 4px
+  );
+}
+
 #ui {
   position: fixed;
   inset: 0;
   z-index: 1;
-  display: flex;
-  align-items: stretch;
   pointer-events: none;
 }
 
-#mitte {
-  flex: 1;
+#ui button,
+#ui input {
+  pointer-events: auto;
+}
+
+/* ---- HUD oben: Tiefe / Fragen / Punkte ---- */
+#hud {
+  position: fixed;
+  top: 16px;
+  left: 0;
+  right: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
+  align-items: flex-start;
   gap: 24px;
-  padding: 16px;
+}
+
+.hud-karte {
+  background: rgba(3, 10, 18, 0.9);
+  border: 4px solid var(--dunkel);
+  padding: 8px 16px;
+  min-width: 96px;
   text-align: center;
+}
+
+#hud-fragen {
+  min-width: 160px;
+}
+
+.hud-label {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--teal);
+}
+
+.hud-wert {
+  font-size: 20px;
+  margin-top: 4px;
+}
+
+#hud-tiefe-wert {
+  color: var(--teal);
+}
+
+#hud-punkte-wert {
+  color: var(--pink);
+}
+
+#fortschritt {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+#fortschritt span {
+  width: 12px;
+  height: 12px;
+  background: transparent;
+  border: 2px solid var(--teal);
+}
+
+#fortschritt span.aktiv {
+  background: var(--pink);
+  border-color: var(--pink);
+}
+
+#fortschritt span.fertig {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+/* ---- Fragebox (faellt rein, versinkt bei Antwort) ---- */
+#frage-box {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 520px;
+  width: calc(100% - 32px);
+  background: rgba(3, 10, 18, 0.94);
+  border: 4px solid var(--dunkel);
+  border-top: 8px solid var(--teal);
+  padding: 16px 20px;
+  text-align: left;
+}
+
+#frage-label {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--pink);
 }
 
 #frage {
   font-size: 16px;
-  max-width: 480px;
   line-height: 1.6;
-  background: rgba(3, 10, 18, 0.6);
-  border: 4px solid var(--akzent);
+  margin: 12px 0;
+}
+
+#frage-hinweis {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--teal);
+}
+
+@keyframes box-versinken {
+  to {
+    transform: translate(-50%, 110vh);
+  }
+}
+
+#frage-box.versinkt {
+  animation: box-versinken 0.9s steps(9) forwards;
+}
+
+#frage-box[hidden] {
+  display: none;
+}
+
+@keyframes box-faellt-rein {
+  from {
+    transform: translate(-50%, -70vh);
+  }
+  to {
+    transform: translate(-50%, 0);
+  }
+}
+
+#frage-box.rein {
+  animation: box-faellt-rein 0.7s steps(7);
+}
+
+/* ---- Eingabeleiste unten ---- */
+#eingabe-leiste {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
   padding: 16px;
+  background: rgba(3, 10, 18, 0.8);
+}
+
+#eingabe-leiste[hidden] {
+  display: none;
+}
+
+#timer {
+  display: flex;
+  gap: 4px;
+}
+
+#timer span {
+  width: 8px;
+  height: 16px;
+  background: var(--teal);
+}
+
+#timer span.warnung {
+  background: var(--fehler);
+}
+
+#timer span.leer {
+  background: transparent;
+  border: 2px solid rgba(232, 244, 248, 0.25);
 }
 
 #eingabe {
@@ -140,12 +313,13 @@ canvas {
   font-weight: bold;
   font-size: 16px;
   color: var(--text);
-  background: rgba(3, 10, 18, 0.6);
-  border: 4px solid var(--akzent);
+  background: rgba(3, 10, 18, 0.9);
+  border: 4px solid var(--teal);
   padding: 12px;
-  width: 280px;
+  width: 320px;
+  max-width: 48vw;
   outline: none;
-  text-align: center;
+  text-align: left;
 }
 
 #eingabe::placeholder {
@@ -158,79 +332,76 @@ canvas {
   color: var(--fehler);
 }
 
-#status {
+#btn-tauchen {
+  font-family: "Courier New", monospace;
+  font-weight: bold;
   font-size: 16px;
+  color: var(--dunkel);
+  background: var(--pink);
+  border: 4px solid var(--dunkel);
+  padding: 12px 24px;
+  cursor: pointer;
+}
+
+#btn-tauchen:active {
+  transform: translateY(4px);
+}
+
+#status {
+  position: fixed;
+  bottom: 96px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 2px;
   min-height: 20px;
+  z-index: 2;
 }
 
-#status.akzent { color: var(--akzent); }
-#status.fehler { color: var(--fehler); }
-
-#timer {
-  display: flex;
-  gap: 4px;
+#status.fehler {
+  color: var(--fehler);
 }
 
-#timer span {
-  width: 8px;
-  height: 12px;
-  background: var(--text);
-}
-
-#timer span.warnung {
-  background: var(--fehler);
-}
-
-#timer span.leer {
-  background: transparent;
-  border: 2px solid rgba(232, 244, 248, 0.3);
-}
-
-#fortschritt {
-  display: flex;
-  gap: 12px;
-}
-
-#fortschritt span {
-  width: 8px;
-  height: 8px;
-  border: 2px solid var(--text);
-}
-
-#fortschritt span.fertig {
-  background: var(--akzent);
-  border-color: var(--akzent);
-}
-
-/* Tiefenmesser */
+/* ---- Tiefenmesser links ---- */
 #messer {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
   width: 96px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  border-right: 4px solid var(--text);
-  background: rgba(3, 10, 18, 0.4);
+  gap: 8px;
+  background: rgba(3, 10, 18, 0.7);
+  border: 4px solid var(--dunkel);
+  border-left: none;
+  padding: 12px 8px;
+}
+
+#messer-label {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--teal);
 }
 
 #messer-zone {
   font-size: 12px;
-  color: var(--akzent);
+  color: var(--pink);
   text-align: center;
-  padding: 0 8px;
 }
 
-/* Ton-Schalter */
+/* ---- Ton-Schalter ---- */
 #ton {
   position: fixed;
   top: 16px;
   right: 16px;
-  z-index: 2;
+  z-index: 4;
   width: 40px;
   height: 40px;
-  background: rgba(3, 10, 18, 0.6);
-  border: 4px solid var(--text);
+  background: rgba(3, 10, 18, 0.9);
+  border: 4px solid var(--dunkel);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -245,7 +416,72 @@ canvas {
   border-color: var(--fehler);
 }
 
-/* Ergebnis */
+/* ---- Reveal-Screen zwischen den Fragen ---- */
+#reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: rgba(3, 10, 18, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+  padding: 16px;
+}
+
+#reveal[hidden] {
+  display: none;
+}
+
+#reveal-stufe {
+  font-size: 28px;
+  letter-spacing: 8px;
+  color: var(--teal);
+  text-shadow: 0 0 16px rgba(46, 196, 196, 0.9);
+}
+
+#reveal-stufe.drittel {
+  color: var(--pink);
+  text-shadow: 0 0 16px rgba(244, 80, 124, 0.9);
+}
+
+#reveal-antwort {
+  font-size: 16px;
+}
+
+#reveal-punkte {
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+#reveal-punkte .punkte {
+  color: var(--teal);
+}
+
+#reveal-spruch {
+  font-size: 14px;
+  color: rgba(232, 244, 248, 0.55);
+}
+
+#btn-weiter {
+  font-family: "Courier New", monospace;
+  font-weight: bold;
+  font-size: 16px;
+  color: var(--dunkel);
+  background: var(--pink);
+  border: 4px solid var(--dunkel);
+  padding: 12px 32px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+#btn-weiter:active {
+  transform: translateY(4px);
+}
+
+/* ---- Ergebnis ---- */
 #ergebnis {
   position: fixed;
   inset: 0;
@@ -266,7 +502,7 @@ canvas {
 
 #ergebnis-zone {
   font-size: 16px;
-  color: var(--akzent);
+  color: var(--teal);
 }
 
 #ergebnis-zeilen {
@@ -282,7 +518,7 @@ canvas {
   align-items: center;
 }
 
-/* Entwicklerpanel */
+/* ---- Entwicklerpanel ---- */
 #dev {
   position: fixed;
   bottom: 16px;
@@ -292,7 +528,7 @@ canvas {
   flex-direction: column;
   gap: 8px;
   background: rgba(3, 10, 18, 0.8);
-  border: 4px solid var(--akzent);
+  border: 4px solid var(--teal);
   padding: 8px;
 }
 
@@ -300,9 +536,9 @@ canvas {
   font-family: "Courier New", monospace;
   font-weight: bold;
   font-size: 12px;
-  color: var(--akzent);
+  color: var(--teal);
   background: transparent;
-  border: 2px solid var(--akzent);
+  border: 2px solid var(--teal);
   padding: 4px 8px;
   cursor: pointer;
 }
@@ -311,28 +547,93 @@ canvas {
   display: none;
 }
 
-/* Handy: Tiefenmesser als schmale Leiste oben */
+/* ---- Reduzierte Bewegung ---- */
+@media (prefers-reduced-motion: reduce) {
+  #frage-box.versinkt,
+  #frage-box.rein {
+    animation: none;
+  }
+}
+
+/* ---- Handy: Tiefenmesser als schmale Leiste oben ---- */
 @media (max-width: 600px) {
-  #ui {
-    flex-direction: column;
+  #hud {
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  .hud-karte {
+    min-width: 0;
+    padding: 4px 8px;
+  }
+
+  .hud-wert {
+    font-size: 16px;
+  }
+
+  #hud-fragen {
+    min-width: 0;
+  }
+
+  .hud-karte .hud-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  #fortschritt span {
+    width: 6px;
+    height: 6px;
+  }
+
+  #ton {
+    top: auto;
+    bottom: 96px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
   }
 
   #messer {
-    width: 100%;
+    top: auto;
+    bottom: 96px;
+    transform: none;
     flex-direction: row;
-    justify-content: center;
-    border-right: none;
-    border-bottom: 4px solid var(--text);
-    gap: 16px;
-    padding: 8px 0;
+    width: auto;
+    border: 4px solid var(--dunkel);
+    gap: 12px;
+    padding: 6px 12px;
+  }
+
+  #frage-box {
+    top: 24%;
   }
 
   #frage {
     font-size: 14px;
-    padding: 12px;
   }
 
   #eingabe {
-    width: 240px;
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    padding: 8px;
+  }
+
+  #btn-tauchen {
+    padding: 8px 12px;
+    flex-shrink: 0;
+  }
+
+  #eingabe-leiste {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  #timer {
+    gap: 2px;
+  }
+
+  #timer span {
+    width: 4px;
   }
 }

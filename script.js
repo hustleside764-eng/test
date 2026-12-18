@@ -21,7 +21,8 @@ const PUNKTE_PRO_METER = 10;
 
 const FARBEN = {
   text: '#e8f4f8',
-  akzent: '#ffb347',
+  akzent: '#2ec4c4',
+  pink: '#f4507c',
   fehler: '#ff6b6b',
   mint: '#5ef2c5',
   weiss: '#ffffff',
@@ -42,6 +43,36 @@ const STUFEN = [
   { minProzent: 1, name: 'Selten', punkte: 5, meter: 50 },
   { minProzent: 0.2, name: 'Sehr selten', punkte: 8, meter: 80 },
   { minProzent: 0, name: 'Einmalig', punkte: 12, meter: 120 },
+];
+
+/* Referenzzeilen am Schachtrand (wie Krillion): Stufenlinien mit Punktwerten
+   und echte Tiefen-Funfacts in deutscher Sprache. */
+const STUFENLINIEN = [
+  { meter: 10, label: 'GEWÖHNLICH · 1 PT', farbe: FARBEN.text },
+  { meter: 30, label: 'UNGEWÖHNLICH · 3 PT', farbe: FARBEN.akzent },
+  { meter: 50, label: 'SELTEN · 5 PT', farbe: FARBEN.akzent },
+  { meter: 80, label: 'SEHR SELTEN · 8 PT', farbe: FARBEN.pink },
+  { meter: 120, label: 'EINMALIG · 12 PT', farbe: FARBEN.pink },
+];
+
+const RAND_SPRUECHE = [
+  { meter: 20, text: 'so tief reicht Schnorcheln' },
+  { meter: 40, text: 'hier bricht die erste Angst' },
+  { meter: 100, text: 'Wale tauchen tiefer als Hauswände hoch sind' },
+  { meter: 214, text: 'Freitauch-Weltrekord: 214 m' },
+  { meter: 332, text: 'tiefster Scuba-Tauchgang: 332 m' },
+  { meter: 500, text: 'hier ist es dauerhaft dunkel' },
+  { meter: 700, text: 'Jagdrevier des Riesenkalmar' },
+  { meter: 1000, text: 'ab hier dringt kein Licht mehr vor' },
+];
+
+/* Sprüche des Reveal-Screens, je Stufe eine Zeile. */
+const REVEAL_SPRUECHE = [
+  'Solide — schwimmt mit dem Schwarm.',
+  'Gut — du gehst eigenen Ideen nach.',
+  'Stark — hier hört das Licht auf.',
+  'Klasse — fast niemand findet das.',
+  'Einmalig — die Tiefsee kennt das kaum.',
 ];
 
 /* ---- Fragenpool (mindestens 120 Fragen, je 12 bis 25 Antworten) ---- */
@@ -332,7 +363,7 @@ const PIXI_BILDER = {
   ],
 };
 
-const PIXI_FARBE = { m: FARBEN.mint, w: FARBEN.weiss, W: FARBEN.dunkel, b: FARBEN.akzent };
+const PIXI_FARBE = { m: FARBEN.mint, w: FARBEN.weiss, W: FARBEN.dunkel, b: FARBEN.pink };
 
 function zeichneSprite(ctx, raster, farbeMap, x, y, skala) {
   for (let r = 0; r < raster.length; r++) {
@@ -637,14 +668,16 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     canvas.style.height = hoehePx + 'px';
   }
 
-  /* ---- Titel zeichnen ---- */
+  /* ---- Titel zeichnen (einfaerbig, pinker Balken darunter) ---- */
   function zeichneTitel() {
     const skala = 4;
     const breite = pixelTextBreite(SPIELNAME, skala);
-    const { canvas, ctx } = ctxVon('titel', breite, 7 * skala);
-    skaliereCanvas(canvas, breite, 7 * skala);
+    const { canvas, ctx } = ctxVon('titel', breite, 9 * skala);
+    skaliereCanvas(canvas, breite, 9 * skala);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    pixelText(ctx, SPIELNAME, 0, 0, skala, FARBEN.text);
+    pixelText(ctx, SPIELNAME, 0, 0, skala, FARBEN.akzent);
+    ctx.fillStyle = FARBEN.pink;
+    ctx.fillRect(0, 8 * skala, breite, skala);
   }
 
   /* ---- Ruhiger Pixel-Hintergrund mit Pixi ---- */
@@ -705,7 +738,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     const skala = 4;
     const px = Math.round((canvas.width / 2 - 6 * skala) / 4) * 4;
     const schweben = Math.sin(hintergrund.frameZaehler / 24) * 8;
-    const py = Math.round((canvas.height / 2 - 6 * skala + schweben) / 4) * 4;
+    const py = Math.round((canvas.height * 0.16 - 6 * skala + schweben) / 4) * 4;
     const bild = hintergrund.frameZaehler % 64 < 6
       ? PIXI_BILDER.blinzeln[0]
       : PIXI_BILDER.schweben[Math.floor(hintergrund.frameZaehler / 16) % 2];
@@ -779,7 +812,10 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
 
     elemente = {
       frage: document.getElementById('frage'),
+      frageLabel: document.getElementById('frage-label'),
+      frageBox: document.getElementById('frage-box'),
       eingabe: document.getElementById('eingabe'),
+      eingabeLeiste: document.getElementById('eingabe-leiste'),
       status: document.getElementById('status'),
       timer: document.getElementById('timer'),
       fortschritt: document.getElementById('fortschritt'),
@@ -788,6 +824,15 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       welt: document.getElementById('welt'),
       ergebnis: document.getElementById('ergebnis'),
       dev: document.getElementById('dev'),
+      hudTiefe: document.getElementById('hud-tiefe-wert'),
+      hudPunkte: document.getElementById('hud-punkte-wert'),
+      hudFragenLabel: document.getElementById('hud-fragen-label'),
+      reveal: document.getElementById('reveal'),
+      revealStufe: document.getElementById('reveal-stufe'),
+      revealAntwort: document.getElementById('reveal-antwort'),
+      revealPunkte: document.getElementById('reveal-punkte'),
+      revealSpruch: document.getElementById('reveal-spruch'),
+      btnWeiter: document.getElementById('btn-weiter'),
     };
 
     for (let i = 0; i < TIMER_SEKUNDEN; i++) {
@@ -802,6 +847,12 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
         e.preventDefault();
         pruefeEingabe();
       }
+    });
+    document.getElementById('btn-tauchen').addEventListener('click', pruefeEingabe);
+    elemente.btnWeiter.addEventListener('click', () => {
+      klang.klick();
+      elemente.reveal.hidden = true;
+      weiter();
     });
 
     if (params.get('dev') === '1') {
@@ -843,10 +894,22 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
 
   function stelleFrage() {
     const frage = spiel.fragen[spiel.index];
+    const nummer = 'Frage ' + (spiel.index + 1) + ' von ' + FRAGEN_PRO_RUNDE;
+    elemente.frageLabel.textContent = nummer;
+    elemente.hudFragenLabel.textContent = nummer;
     elemente.frage.textContent = frage.f;
     elemente.eingabe.value = '';
     elemente.eingabe.classList.remove('fehler');
     zeigeStatus('');
+    fall.antwortText = '';
+    elemente.frageBox.hidden = false;
+    elemente.frageBox.classList.remove('versinkt');
+    elemente.frageBox.classList.add('rein');
+    elemente.frageBox.addEventListener('animationend', () => {
+      elemente.frageBox.classList.remove('rein');
+    }, { once: true });
+    elemente.eingabeLeiste.hidden = false;
+    elemente.reveal.hidden = true;
     spiel.verbleibend = TIMER_SEKUNDEN;
     spiel.fragenStart = Date.now();
     aktualisiereTimer();
@@ -878,7 +941,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   function aktualisiereFortschritt() {
     const punkte = elemente.fortschritt.children;
     for (let i = 0; i < punkte.length; i++) {
-      punkte[i].className = i < spiel.index ? 'fertig' : '';
+      punkte[i].className = i < spiel.index ? 'fertig' : (i === spiel.index ? 'aktiv' : '');
     }
   }
 
@@ -905,7 +968,12 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     const meterAlt = spiel.meter;
     const meterNeu = meterAlt + stufe.meter;
     spiel.zeilen.push({ antwort: treffer.name, stufe: stufe.name, meter: stufe.meter });
-    zeigeStatus(stufe.name.toUpperCase() + ' +' + stufe.meter + ' m', 'akzent');
+    zeigeStatus(stufe.name.toUpperCase() + ' +' + stufe.meter + ' m');
+    /* Die komplette Antwortbox versinkt, dann zeigt der Reveal-Screen das Ergebnis. */
+    fall.antwortText = treffer.name;
+    elemente.frageBox.classList.remove('rein');
+    elemente.frageBox.classList.add('versinkt');
+    elemente.eingabeLeiste.hidden = true;
     nachAntwort(meterAlt, meterNeu, stufeIndex);
   }
 
@@ -913,26 +981,46 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     spiel.zeilen.push(null);
     zeigeStatus('Nicht beantwortet', 'fehler');
     elemente.eingabe.classList.add('fehler');
+    elemente.eingabeLeiste.hidden = true;
+    elemente.frageBox.classList.add('versinkt');
     klang.timeout();
     nachAntwort(spiel.meter, spiel.meter, -1);
   }
 
-  /* Uebergang an die Welt (Schritt 6: Fallanimation). Ohne Welt: direkt weiter. */
+  /* Uebergang an die Welt (Fallanimation), danach Reveal-Screen. */
   function nachAntwort(meterAlt, meterNeu, stufeIndex) {
     spiel.meter = meterNeu;
     zeichneMesser(spiel.meter);
     if (stufeIndex < 0) {
-      weltZittern(() => weiter());
+      zeigeReveal(-1);
       return;
     }
-    if (typeof weltFaelle === 'function') {
-      weltFaelle(meterAlt, meterNeu, stufeIndex, () => weiter());
-    } else {
-      window.setTimeout(weiter, 700);
-    }
+    weltFaelle(meterAlt, meterNeu, stufeIndex, () => zeigeReveal(stufeIndex));
+  }
+
+  /* ---- Reveal-Screen zwischen den Fragen (wie Krillion) ---- */
+  function zeigeReveal(stufeIndex) {
+    const stufe = stufeIndex >= 0 ? STUFEN[stufeIndex] : null;
+    elemente.revealStufe.textContent = stufe ? stufe.name.toUpperCase() : 'NICHT BEANTWORTET';
+    elemente.revealStufe.classList.toggle('drittel', stufeIndex >= 2);
+    const letzteZeile = spiel.zeilen[spiel.zeilen.length - 1];
+    elemente.revealAntwort.textContent = letzteZeile
+      ? '\u201E' + letzteZeile.antwort + '\u201C'
+      : '\u2014';
+    elemente.revealPunkte.textContent = stufe
+      ? '+' + stufe.punkte + ' PUNKTE · sinkt ' + stufe.meter + ' m'
+      : '+0 PUNKTE · sinkt 0 m';
+    elemente.revealSpruch.textContent = stufe
+      ? REVEAL_SPRUECHE[stufeIndex]
+      : 'Die Tiefe wartet — nächste Mal eintippen!';
+    elemente.reveal.hidden = false;
+    elemente.frageBox.hidden = true;
+    elemente.btnWeiter.focus();
   }
 
   function weiter() {
+    elemente.reveal.hidden = true;
+    elemente.frageBox.classList.remove('versinkt');
     spiel.index++;
     aktualisiereFortschritt();
     if (spiel.index >= FRAGEN_PRO_RUNDE) {
@@ -943,7 +1031,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     }
   }
 
-  /* ---- Tiefenmesser ---- */
+  /* ---- Tiefenmesser und HUD ---- */
   function zeichneMesser(meter) {
     const zahl = String(meter);
     const skala = 2;
@@ -953,6 +1041,8 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     pixelText(ctx, zahl, 0, 0, skala, FARBEN.text);
     elemente.messerZone.textContent = zoneFuerMeter(meter).name;
+    elemente.hudTiefe.textContent = meter + 'm';
+    elemente.hudPunkte.textContent = String(Math.round(meter / PUNKTE_PRO_METER));
   }
 
   function zeigeErgebnis(vorhanden) {
@@ -969,12 +1059,12 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       loesche(KEY_LAUF);
     }
 
-    elemente.frage.hidden = true;
-    elemente.eingabe.hidden = true;
-    elemente.timer.hidden = true;
-    elemente.fortschritt.hidden = true;
+    elemente.frageBox.hidden = true;
+    elemente.eingabeLeiste.hidden = true;
     elemente.status.hidden = true;
+    elemente.reveal.hidden = true;
     elemente.ergebnis.hidden = false;
+    elemente.hudFragenLabel.textContent = 'Ergebnis';
 
     const zahl = String(meter);
     const skala = 6;
@@ -1126,6 +1216,8 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       }
     }
 
+    zeichneRandZeilen(ctx, kameraPx, b, h);
+
     for (const bewohner of welt.bewohner) {
       const y = runde4(bewohner.meter * PIXEL_PRO_METER - kameraPx + h / 2 - 24);
       if (y >= -32 && y <= h + 32) {
@@ -1170,6 +1262,33 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     }
   }
 
+  /* Referenzzeilen am Rand: Stufenlinien mit Punktwerten + deutsche Funfacts. */
+  function zeichneRandZeilen(ctx, kameraPx, b, h) {
+    for (const linie of STUFENLINIEN) {
+      const y = runde4(linie.meter * PIXEL_PRO_METER - kameraPx + h / 2 - 24);
+      if (y < -16 || y > h + 16) continue;
+      const breite = pixelTextBreite(linie.label, 1);
+      const endeX = b - breite - 24;
+      ctx.fillStyle = linie.farbe;
+      ctx.globalAlpha = 0.5;
+      for (let x = 16; x < endeX; x += 8) {
+        ctx.fillRect(x, y, 4, 2);
+      }
+      ctx.globalAlpha = 1;
+      pixelText(ctx, linie.label, endeX + 8, y - 5, 1, linie.farbe);
+    }
+    ctx.fillStyle = FARBEN.text;
+    for (const spruch of RAND_SPRUECHE) {
+      const y = runde4(spruch.meter * PIXEL_PRO_METER - kameraPx + h / 2 - 24);
+      if (y < -16 || y > h + 16) continue;
+      const breite = pixelTextBreite(spruch.text, 1);
+      ctx.globalAlpha = 0.45;
+      ctx.fillRect(b - breite - 40, y + 2, 16, 2);
+      pixelText(ctx, spruch.text, b - breite - 16, y - 5, 1, FARBEN.text);
+      ctx.globalAlpha = 1;
+    }
+  }
+
   function zeichneBewohner(ctx, bewohner, x, y) {
     const eintrag = BEWOHNER[bewohner.art];
     const breite = eintrag.raster[0].length;
@@ -1211,6 +1330,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     textBis: 0,
     zonenBlitz: null,
     zonenBlitzBis: 0,
+    antwortText: '',
   };
 
   /* ---- Klang (Web Audio, square/triangle, Lautstärke 0,15) ---- */
@@ -1327,28 +1447,6 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     elemente.eingabe.addEventListener('input', () => {
       klang.klick();
     });
-  }
-
-  function weltZittern(fertig) {
-    if (reduzierteBewegung) {
-      if (fertig) window.setTimeout(fertig, 300);
-      return;
-    }
-    let frames = 1;
-    const zittere = () => {
-      const ctx = welt.ctx;
-      ctx.save();
-      ctx.translate(4, 0);
-      zeichneWelt();
-      ctx.restore();
-      frames--;
-      if (frames > 0) {
-        window.requestAnimationFrame(zittere);
-      } else if (fertig) {
-        window.setTimeout(fertig, 250);
-      }
-    };
-    zittere();
   }
 
   function weltFaelle(meterAlt, meterNeu, stufeIndex, fertig) {
@@ -1611,6 +1709,8 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       }
     }
 
+    zeichneRandZeilen(ctx, fall.kameraPx, b, h);
+
     for (const bewohner of welt.bewohner) {
       const y = runde4(bewohner.meter * PIXEL_PRO_METER - fall.kameraPx + h / 2 - 24);
       if (y >= -32 && y <= h + 32) {
@@ -1640,6 +1740,25 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
       bild = PIXI_BILDER.blinzeln[0];
     }
     zeichneSprite(ctx, bild, PIXI_FARBE, pixiX, pixiY, pixiSkala);
+
+    /* Die Antwortbox sinkt mit Pixi durch den Schacht (wie Krillion). */
+    if (fall.antwortText && fall.phase !== 'anlauf') {
+      const textSkala = 2;
+      const boxText = fall.antwortText.toUpperCase();
+      const innen = pixelTextBreite(boxText, textSkala);
+      const boxBreite = innen + 16;
+      const boxHoehe = 8 * textSkala + 12;
+      const boxX = runde4(b / 2 - boxBreite / 2);
+      const boxY = runde4(pixiY + 12 * pixiSkala);
+      ctx.fillStyle = 'rgba(3,10,18,0.92)';
+      ctx.fillRect(boxX, boxY, boxBreite, boxHoehe);
+      ctx.fillStyle = FARBEN.akzent;
+      ctx.fillRect(boxX, boxY, boxBreite, 4);
+      ctx.fillRect(boxX, boxY + boxHoehe - 4, boxBreite, 4);
+      ctx.fillRect(boxX, boxY, 4, boxHoehe);
+      ctx.fillRect(boxX + boxBreite - 4, boxY, 4, boxHoehe);
+      pixelText(ctx, boxText, boxX + 8, boxY + 4, textSkala, FARBEN.akzent);
+    }
 
     for (const staubkorn of fall.staub) {
       ctx.fillStyle = FARBEN.text;
@@ -1745,6 +1864,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     const stufe = STUFEN[stufeIndex];
     const meterAlt = spiel.meter;
     const meterNeu = meterAlt + stufe.meter;
+    fall.antwortText = 'Testantwort';
     if (typeof weltFaelle === 'function') {
       weltFaelle(meterAlt, meterNeu, stufeIndex, () => zeichneMesser(meterNeu));
     } else {

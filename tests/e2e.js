@@ -19,15 +19,17 @@ async function neueSeite(browser, zeit) {
   return { ctx, seite };
 }
 
-/* Spielt eine Runde; antwortet immer, außer bei skipIndex. */
+/* Spielt eine Runde; antwortet immer, außer bei skipIndex.
+   Ablauf: Frage beantworten (oder Timeout) -> Reveal-Screen -> Weiter-Button. */
 async function rundeSpielen(seite, skipIndex = -1) {
   const zeilen = [];
   for (let i = 0; i < 7; i++) {
     await seite.waitForFunction(() => document.getElementById('frage').textContent.trim().length > 0
-      && document.getElementById('ergebnis').hidden, null, { timeout: 15000 });
+      && document.getElementById('ergebnis').hidden
+      && document.getElementById('reveal').hidden, null, { timeout: 15000 });
     const frage = await seite.$eval('#frage', (el) => el.textContent.trim());
     if (i === skipIndex) {
-      await seite.waitForFunction(() => document.getElementById('status').textContent.includes('Nicht beantwortet'), null, { timeout: 25000 });
+      await seite.waitForFunction(() => document.getElementById('status').textContent.includes('Nicht beantwortet'), null, { timeout: 30000 });
       zeilen.push(null);
     } else {
       const antwort = await seite.evaluate((f) => {
@@ -38,9 +40,10 @@ async function rundeSpielen(seite, skipIndex = -1) {
       await seite.press('#eingabe', 'Enter');
       zeilen.push(await seite.$eval('#status', (el) => el.textContent));
     }
-    await seite.waitForTimeout(300);
+    await seite.waitForFunction(() => !document.getElementById('reveal').hidden, null, { timeout: 15000 });
     const ergebnisSichtbar = await seite.evaluate(() => !document.getElementById('ergebnis').hidden);
     if (i < 6 && ergebnisSichtbar) { console.log('FAIL Ergebnis zu früh'); fehler++; break; }
+    await seite.click('#btn-weiter');
   }
   await seite.waitForFunction(() => !document.getElementById('ergebnis').hidden, null, { timeout: 15000 });
   const zeilenTexte = await seite.$$eval('#ergebnis-zeilen li', (lis) => lis.map((li) => li.textContent));
