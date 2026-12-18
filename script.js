@@ -44,6 +44,130 @@ const STUFEN = [
   { minProzent: 0, name: 'Einmalig', punkte: 12, meter: 120 },
 ];
 
+/* ---- Fragenpool (mindestens 120 Fragen, je 12 bis 25 Antworten) ---- */
+const FRAGEN = [
+  { f: 'Was isst du gern zum Frühstück?', a: ['Brötchen', 'Brot', 'Müsli', 'Käse', 'Marmelade', 'Gekochtes Ei', 'Honig', 'Wurst', 'Cornflakes', 'Joghurt', 'Obst', 'Croissant', 'Pfannkuchen', 'Porridge', 'Aufschnitt', 'Quark'] },
+  { f: 'Nenne eine Frucht.', a: ['Apfel', 'Banane', 'Erdbeere', 'Kirsche', 'Birne', 'Orange', 'Traube', 'Melone', 'Pfirsich', 'Zitrone', 'Ananas', 'Kiwi', 'Himbeere', 'Pflaume', 'Mango', 'Blaubeere'] },
+  { f: 'Nenne ein Gemüse.', a: ['Kartoffel', 'Karotte', 'Tomate', 'Gurke', 'Zwiebel', 'Paprika', 'Salat', 'Brokkoli', 'Mais', 'Erbse', 'Spinat', 'Kürbis', 'Blumenkohl', 'Zucchini', 'Radieschen', 'Kohlrabi'] },
+  { f: 'Was isst du an der Würstchenbude?', a: ['Bratwurst', 'Pommes', 'Currywurst', 'Hotdog', 'Bockwurst', 'Senf', 'Ketchup', 'Brötchen', 'Sauerkraut', 'Burger', 'Brezel', 'Schaschlik', 'Mayo'] },
+  { f: 'Nenne eine Süßigkeit.', a: ['Schokolade', 'Gummibärchen', 'Lutscher', 'Bonbon', 'Kekse', 'Kaugummi', 'Riegel', 'Marshmallow', 'Lakritz', 'Brausepulver', 'Praline', 'Toffee', 'Nougat', 'Fruchtgummi'] },
+  { f: 'Nenne ein alkoholfreies Getränk.', a: ['Wasser', 'Apfelsaft', 'Cola', 'Limonade', 'Tee', 'Milch', 'Kakao', 'Orangensaft', 'Apfelschorle', 'Eistee', 'Smoothie', 'Sprudelwasser', 'Malzbier', 'Gemüsesaft'] },
+  { f: 'Was gehört auf eine Pizza?', a: ['Käse', 'Salami', 'Tomaten', 'Schinken', 'Pilze', 'Paprika', 'Zwiebeln', 'Oliven', 'Thunfisch', 'Mais', 'Pepperoni', 'Ananas', 'Rucola', 'Oregano'] },
+  { f: 'Was isst du im Kino?', a: ['Popcorn', 'Nachos', 'Chips', 'Eis', 'Gummibärchen', 'Schokolade', 'Lutscher', 'Brezel', 'Hotdog', 'Cola', 'Kekse', 'Erdnüsse'] },
+  { f: 'Was isst du auf dem Volksfest?', a: ['Bratwurst', 'Pommes', 'Zuckerwatte', 'Gebrannte Mandeln', 'Eis', 'Brezel', 'Crêpe', 'Fischbrötchen', 'Hähnchen', 'Käsespätzle', 'Schmalzkuchen', 'Lebkuchenherz', 'Schnitzel'] },
+  { f: 'Was grillst du gern?', a: ['Bratwurst', 'Steak', 'Burger', 'Würstchen', 'Maiskolben', 'Halloumi', 'Spareribs', 'Kartoffelsalat', 'Gurkensalat', 'Baguette', 'Schaschlik', 'Gemüsespieße', 'Frikadellen'] },
+  { f: 'Nenne ein Milchprodukt.', a: ['Käse', 'Joghurt', 'Butter', 'Sahne', 'Quark', 'Milch', 'Frischkäse', 'Mozzarella', 'Schmand', 'Buttermilch', 'Kefir', 'Gouda', 'Feta', 'Pudding'] },
+  { f: 'Was isst du im Winter gern Warmes?', a: ['Eintopf', 'Suppe', 'Raclette', 'Fondue', 'Gulasch', 'Grünkohl', 'Käsespätzle', 'Bratkartoffeln', 'Knödel', 'Rouladen', 'Kassler', 'Reibekuchen', 'Linseneintopf', 'Ofengemüse'] },
+  { f: 'Nenne eine Beilage.', a: ['Kartoffeln', 'Reis', 'Nudeln', 'Salat', 'Brot', 'Pommes', 'Klöße', 'Spätzle', 'Gemüse', 'Kroketten', 'Gurkensalat', 'Kuskus', 'Bratkartoffeln'] },
+  { f: 'Nenne ein Gewürz.', a: ['Salz', 'Pfeffer', 'Paprika', 'Zimt', 'Oregano', 'Basilikum', 'Curry', 'Kümmel', 'Muskat', 'Thymian', 'Rosmarin', 'Knoblauch', 'Vanille', 'Chili'] },
+  { f: 'Was backst du gern?', a: ['Kuchen', 'Plätzchen', 'Brot', 'Brötchen', 'Muffins', 'Waffeln', 'Pizza', 'Apfelkuchen', 'Blechkuchen', 'Hefezopf', 'Kekse', 'Laugenbrezel', 'Stollen', 'Käsekuchen'] },
+  { f: 'Was isst du mit Ketchup?', a: ['Pommes', 'Currywurst', 'Hotdog', 'Burger', 'Frikadelle', 'Bratwurst', 'Leberkäse', 'Schnitzel', 'Reis', 'Rührei', 'Nudeln', 'Kartoffeln'] },
+  { f: 'Was isst du zum Kaffee?', a: ['Kuchen', 'Kekse', 'Waffeln', 'Donut', 'Muffin', 'Croissant', 'Strudel', 'Bienenstich', 'Windbeutel', 'Berliner', 'Käsekuchen', 'Obstkuchen'] },
+  { f: 'Was isst du im Sommer gern?', a: ['Eis', 'Wassermelone', 'Salat', 'Erdbeeren', 'Grillgut', 'Smoothie', 'Kaltschale', 'Sorbet', 'Joghurt', 'Gurke', 'Obst', 'Brotzeit'] },
+  { f: 'Nenne eine Brotart.', a: ['Vollkornbrot', 'Weißbrot', 'Mischbrot', 'Baguette', 'Pumpernickel', 'Sauerteigbrot', 'Ciabatta', 'Toastbrot', 'Landbrot', 'Roggenbrot', 'Fladenbrot', 'Graubrot', 'Laugenbrot'] },
+  { f: 'Was knabberst du zwischendurch?', a: ['Apfel', 'Nüsse', 'Kekse', 'Brezel', 'Müsliriegel', 'Banane', 'Chips', 'Gummibärchen', 'Joghurt', 'Karotte', 'Popcorn', 'Käsewürfel'] },
+  { f: 'Nenne eine Farbe.', a: ['Blau', 'Rot', 'Grün', 'Gelb', 'Orange', 'Lila', 'Pink', 'Türkis', 'Braun', 'Schwarz', 'Weiß', 'Grau', 'Beige', 'Gold'] },
+  { f: 'Nenne einen Beruf.', a: ['Arzt', 'Lehrer', 'Feuerwehrfrau', 'Polizist', 'Bäcker', 'Busfahrer', 'Pilot', 'Koch', 'Mechaniker', 'Friseur', 'Elektriker', 'Verkäufer', 'Briefträger', 'Krankenpfleger', 'Ingenieur'] },
+  { f: 'Nenne ein Schulfach.', a: ['Mathe', 'Deutsch', 'Englisch', 'Sport', 'Biologie', 'Geschichte', 'Physik', 'Chemie', 'Erdkunde', 'Musik', 'Kunst', 'Religion', 'Informatik', 'Französisch'] },
+  { f: 'Nenne ein Bundesland.', a: ['Bayern', 'Nordrhein-Westfalen', 'Baden-Württemberg', 'Hessen', 'Sachsen', 'Niedersachsen', 'Berlin', 'Hamburg', 'Thüringen', 'Brandenburg', 'Schleswig-Holstein', 'Mecklenburg-Vorpommern', 'Rheinland-Pfalz', 'Saarland', 'Bremen', 'Sachsen-Anhalt'] },
+  { f: 'Nenne eine deutsche Großstadt.', a: ['Berlin', 'Hamburg', 'München', 'Köln', 'Frankfurt', 'Stuttgart', 'Düsseldorf', 'Leipzig', 'Dortmund', 'Essen', 'Bremen', 'Dresden', 'Hannover', 'Nürnberg', 'Duisburg', 'Bochum'] },
+  { f: 'Nenne ein Land in Europa.', a: ['Deutschland', 'Frankreich', 'Italien', 'Spanien', 'Polen', 'Österreich', 'Schweiz', 'Niederlande', 'Schweden', 'Norwegen', 'Dänemark', 'Griechenland', 'Portugal', 'Belgien', 'Irland', 'Finnland'] },
+  { f: 'Nenne eine Hauptstadt in Europa.', a: ['Berlin', 'Paris', 'Rom', 'Madrid', 'London', 'Wien', 'Bern', 'Amsterdam', 'Brüssel', 'Prag', 'Warschau', 'Kopenhagen', 'Stockholm', 'Lissabon', 'Athen', 'Dublin'] },
+  { f: 'Nenne einen Fluss in Deutschland.', a: ['Rhein', 'Elbe', 'Donau', 'Main', 'Weser', 'Spree', 'Mosel', 'Neckar', 'Isar', 'Oder', 'Havel', 'Saale', 'Lahn', 'Ruhr'] },
+  { f: 'Nenne ein Meer.', a: ['Nordsee', 'Ostsee', 'Mittelmeer', 'Schwarzes Meer', 'Rotes Meer', 'Karibisches Meer', 'Adria', 'Gelbes Meer', 'Japanisches Meer', 'Barentssee', 'Nordpolarmeer', 'Totes Meer'] },
+  { f: 'Nenne ein Gebirge.', a: ['Alpen', 'Himalaja', 'Anden', 'Rocky Mountains', 'Schwarzwald', 'Erzgebirge', 'Harz', 'Pyrenäen', 'Karpaten', 'Atlas', 'Taunus', 'Rhön', 'Eifel'] },
+  { f: 'Nenne eine Insel.', a: ['Rügen', 'Sylt', 'Mallorca', 'Kreta', 'Sizilien', 'Irland', 'Island', 'Helgoland', 'Usedom', 'Föhr', 'Amrum', 'Korsika', 'Sardinien', 'Malta'] },
+  { f: 'Nenne eine Wüste.', a: ['Sahara', 'Gobi', 'Kalahari', 'Namib', 'Atacama', 'Arabische Wüste', 'Mojave', 'Negev', 'Taklamakan', 'Libysche Wüste', 'Nubische Wüste', 'Sonora-Wüste'] },
+  { f: 'Nenne ein Musikinstrument.', a: ['Klavier', 'Gitarre', 'Trompete', 'Geige', 'Schlagzeug', 'Flöte', 'Saxofon', 'Cello', 'Harfe', 'Klarinette', 'Posaune', 'Akkordeon', 'Banjo', 'Orgel'] },
+  { f: 'Nenne ein Verkehrsmittel.', a: ['Auto', 'Bus', 'Bahn', 'Fahrrad', 'Flugzeug', 'Schiff', 'Motorrad', 'U-Bahn', 'Straßenbahn', 'Taxi', 'Traktor', 'Roller', 'Kajak', 'Rikscha'] },
+  { f: 'Nenne etwas mit Rädern.', a: ['Auto', 'Fahrrad', 'Bus', 'Zug', 'Motorrad', 'Rollschuhe', 'Skateboard', 'Kinderwagen', 'Einkaufswagen', 'Traktor', 'Roller', 'Lastwagen', 'Bagger', 'Krankenwagen'] },
+  { f: 'Nenne ein Spielzeug.', a: ['Ball', 'Puppe', 'Kuscheltier', 'Bausteine', 'Puzzle', 'Spielzeugauto', 'Yo-Yo', 'Kreisel', 'Hula-Hoop', 'Springseil', 'Drachen', 'Kettcar', 'Bauklötze', 'Kaufladen'] },
+  { f: 'Nenne ein Gesellschaftsspiel.', a: ['Mensch ärgere dich nicht', 'Schach', 'Dame', 'Mühle', 'Backgammon', 'Skat', 'Rommé', 'Halma', 'Domino', 'Mikado', 'Memory', 'Kniffel'] },
+  { f: 'Nenne eine Sportart.', a: ['Fußball', 'Handball', 'Basketball', 'Volleyball', 'Tennis', 'Schwimmen', 'Leichtathletik', 'Turnen', 'Judo', 'Radfahren', 'Skifahren', 'Boxen', 'Tanzen', 'Reiten'] },
+  { f: 'Nenne eine Wintersportart.', a: ['Skifahren', 'Snowboarden', 'Schlittschuhlaufen', 'Rodeln', 'Eishockey', 'Skispringen', 'Biathlon', 'Langlauf', 'Curling', 'Bobfahren', 'Skiwandern', 'Eisstockschießen'] },
+  { f: 'Nenne eine Leichtathletik-Disziplin.', a: ['100-Meter-Lauf', 'Weitsprung', 'Hochsprung', 'Kugelstoßen', 'Speerwerfen', 'Marathon', 'Stabhochsprung', 'Diskuswerfen', 'Hürdenlauf', 'Staffellauf', 'Dreisprung', 'Hammerwerfen'] },
+  { f: 'Nenne ein Haustier.', a: ['Hund', 'Katze', 'Kaninchen', 'Meerschweinchen', 'Hamster', 'Goldfisch', 'Wellensittich', 'Schildkröte', 'Pferd', 'Maus', 'Zierfisch', 'Schlange', 'Echse', 'Hahn'] },
+  { f: 'Nenne ein Tier im Meer.', a: ['Delfin', 'Hai', 'Wal', 'Qualle', 'Krake', 'Seestern', 'Krebs', 'Rochen', 'Tintenfisch', 'Schildkröte', 'Aal', 'Robbe', 'Seepferdchen', 'Schwertfisch'] },
+  { f: 'Nenne ein Tier im Wald.', a: ['Hirsch', 'Wildschwein', 'Fuchs', 'Eichhörnchen', 'Eule', 'Igel', 'Hase', 'Dachs', 'Reh', 'Specht', 'Marder', 'Wiesel', 'Wolf', 'Luchs'] },
+  { f: 'Nenne einen Vogel.', a: ['Amsel', 'Spatz', 'Taube', 'Elster', 'Rotkehlchen', 'Specht', 'Eule', 'Adler', 'Möwe', 'Ente', 'Schwan', 'Storch', 'Krähe', 'Fasan'] },
+  { f: 'Nenne ein Insekt.', a: ['Biene', 'Wespe', 'Ameise', 'Käfer', 'Schmetterling', 'Fliege', 'Mücke', 'Heuschrecke', 'Libelle', 'Maikäfer', 'Marienkäfer', 'Grille', 'Zikade', 'Wanze'] },
+  { f: 'Nenne ein Großtier Afrikas.', a: ['Löwe', 'Elefant', 'Giraffe', 'Zebra', 'Nilpferd', 'Nashorn', 'Gepard', 'Leopard', 'Büffel', 'Hyäne', 'Antilope', 'Krokodil', 'Gnu', 'Pavian'] },
+  { f: 'Nenne ein Tier der Arktis.', a: ['Eisbär', 'Pinguin', 'Robbe', 'Walross', 'Rentier', 'Polarfuchs', 'Schneehase', 'Narwal', 'Orca', 'Albatros', 'Möwe', 'Lemming'] },
+  { f: 'Nenne eine Blume.', a: ['Rose', 'Tulpe', 'Sonnenblume', 'Nelke', 'Narzisse', 'Margerite', 'Gänseblümchen', 'Lilie', 'Orchidee', 'Vergissmeinnicht', 'Krokus', 'Aster', 'Veilchen', 'Schneeglöckchen'] },
+  { f: 'Nenne einen Baum.', a: ['Eiche', 'Birke', 'Kiefer', 'Fichte', 'Buche', 'Linde', 'Ahorn', 'Kastanie', 'Pappel', 'Weide', 'Tanne', 'Lärche', 'Erle', 'Esche'] },
+  { f: 'Nenne ein Wetterphänomen.', a: ['Regen', 'Schnee', 'Gewitter', 'Blitz', 'Donner', 'Nebel', 'Hagel', 'Sturm', 'Sonnenschein', 'Regenbogen', 'Reif', 'Graupel', 'Wolke', 'Wirbelsturm'] },
+  { f: 'Nenne ein Tier auf dem Bauernhof.', a: ['Kuh', 'Schwein', 'Huhn', 'Pferd', 'Schaf', 'Ziege', 'Ente', 'Gans', 'Katze', 'Hund', 'Esel', 'Puter', 'Hahn', 'Ziegenbock'] },
+  { f: 'Nenne ein Reptil.', a: ['Schlange', 'Echse', 'Schildkröte', 'Krokodil', 'Alligator', 'Leguan', 'Gecko', 'Chamäleon', 'Waran', 'Natter', 'Viper', 'Kobra', 'Python', 'Eidechse'] },
+  { f: 'Nenne eine Sportart im Wasser.', a: ['Schwimmen', 'Wasserball', 'Tauchen', 'Schnorcheln', 'Turmspringen', 'Wassergymnastik', 'Rudern', 'Kanufahren', 'Surfen', 'Segeln', 'Kajak', 'Synchronschwimmen'] },
+  { f: 'Nenne einen Beruf mit Tieren.', a: ['Tierarzt', 'Tierpfleger', 'Hundetrainer', 'Bauer', 'Jäger', 'Imker', 'Fischer', 'Falkner', 'Hundefriseur', 'Reitlehrer', 'Zoowärter', 'Katzensitter'] },
+  { f: 'Was machst du gern im Park?', a: ['Spazieren', 'Picknick', 'Spielen', 'Joggen', 'Radfahren', 'Enten füttern', 'Lesen', 'Ball spielen', 'Yoga', 'Eis essen', 'Grillen', 'Schaukeln', 'Sandkasten', 'Skatern'] },
+  { f: 'Nenne etwas, das fliegen kann.', a: ['Vogel', 'Flugzeug', 'Drachen', 'Biene', 'Heißluftballon', 'Papierflieger', 'Fledermaus', 'Libelle', 'Rakete', 'Hubschrauber', 'Gleitschirm', 'Albatros'] },
+  { f: 'Nenne etwas, das im Wasser schwimmt.', a: ['Boot', 'Ente', 'Blatt', 'Luftballon', 'Badeente', 'Luftmatratze', 'Kanu', 'Tretboot', 'Ast', 'Korken', 'Floß', 'Surfbrett', 'Quietscheente', 'Seifenboot'] },
+  { f: 'Was machst du am Strand?', a: ['Sandburg bauen', 'Schwimmen', 'Sonnenbaden', 'Muscheln sammeln', 'Spazierengehen', 'Ball spielen', 'Baden', 'Surfen', 'Volleyball', 'Picknick', 'Steine sammeln', 'Grabeln', 'Strandkorb', 'Kiten'] },
+  { f: 'Was machst du im Herbst?', a: ['Laub harken', 'Drachen steigen', 'Kürbis schnitzen', 'Pilze sammeln', 'Kastanien sammeln', 'Kürbissuppe kochen', 'Basteln', 'Wandern', 'Tee trinken', 'Laterne basteln', 'Erntedank feiern', 'Blätter hüpfen'] },
+  { f: 'Was machst du im Frühling?', a: ['Blumen pflanzen', 'Samen säen', 'Eier färben', 'Osterbasteln', 'Fenster putzen', 'Radfahren', 'Spazierengehen', 'Garten umgraben', 'Balkon bepflanzen', 'Bienen beobachten', 'Wäsche auhängen', 'Drachen steigen'] },
+  { f: 'Nenne ein Möbelstück.', a: ['Tisch', 'Stuhl', 'Sofa', 'Bett', 'Schrank', 'Regal', 'Kommode', 'Sessel', 'Nachttisch', 'Esstisch', 'Hocker', 'Kleiderschrank', 'Bank', 'Sideboard'] },
+  { f: 'Nenne ein Küchengerät.', a: ['Kühlschrank', 'Herd', 'Backofen', 'Toaster', 'Wasserkocher', 'Mixer', 'Kaffeemaschine', 'Spülmaschine', 'Mikrowelle', 'Handrührgerät', 'Stabmixer', 'Fritteuse', 'Dampfgarer', 'Eierkocher'] },
+  { f: 'Nenne eine Haushaltsaufgabe.', a: ['Wäsche waschen', 'Abwaschen', 'Staubsaugen', 'Kochen', 'Einkaufen', 'Fegen', 'Bügeln', 'Bett machen', 'Müll rausbringen', 'Fenster putzen', 'Blumen gießen', 'Rasen mähen', 'Tisch decken', 'Staubwischen'] },
+  { f: 'Nenne ein Werkzeug.', a: ['Hammer', 'Säge', 'Schraubenzieher', 'Bohrmaschine', 'Zange', 'Feile', 'Wasserwaage', 'Schraubenschlüssel', 'Axt', 'Meißel', 'Maßband', 'Akkuschrauber', 'Kneifzange', 'Beitel'] },
+  { f: 'Nenne etwas auf einem Schreibtisch.', a: ['Computer', 'Tastatur', 'Maus', 'Lampe', 'Notizbuch', 'Stifte', 'Kalender', 'Telefon', 'Bilderrahmen', 'Papierstapel', 'Kopfhörer', 'Lineal', 'Tasse', 'Heftlocher'] },
+  { f: 'Nenne ein Kleidungsstück.', a: ['Hose', 'Shirt', 'Pullover', 'Jacke', 'Mantel', 'Kleid', 'Rock', 'Socken', 'Schal', 'Mütze', 'Handschuhe', 'Jeans', 'Pyjama', 'Gummistiefel'] },
+  { f: 'Was ziehst du im Sommer an?', a: ['Shorts', 'Sandalen', 'Sonnenhut', 'Badehose', 'T-Shirt', 'Sonnenbrille', 'Cap', 'Flipflops', 'Sommerkleid', 'Tanktop', 'Sneaker', 'Bademantel'] },
+  { f: 'Nenne eine Kopfbedeckung.', a: ['Mütze', 'Hut', 'Cap', 'Helm', 'Kopftuch', 'Turban', 'Krone', 'Zylinder', 'Sombrero', 'Piratenhut', 'Baskenmütze', 'Strohhut', 'Fahrradhelm', 'Feuerwehrhelm'] },
+  { f: 'Nenne ein Körperteil.', a: ['Kopf', 'Arm', 'Bein', 'Hand', 'Fuß', 'Auge', 'Ohr', 'Nase', 'Mund', 'Knie', 'Ellbogen', 'Schulter', 'Rücken', 'Finger'] },
+  { f: 'Nenne etwas gegen Schnupfen.', a: ['Tee', 'Taschentücher', 'Inhalieren', 'Hustenbonbon', 'Ruhe', 'Sauna', 'Ingwer', 'Hühnersuppe', 'Wärmflasche', 'Zitrone', 'Honig', 'Heiße Milch'] },
+  { f: 'Nenne ein Gefühl.', a: ['Freude', 'Angst', 'Wut', 'Trauer', 'Überraschung', 'Ekel', 'Stolz', 'Neid', 'Liebe', 'Langeweile', 'Hoffnung', 'Mut', 'Scham', 'Erleichterung'] },
+  { f: 'Nenne etwas Weiches.', a: ['Kissen', 'Plüsch', 'Wolle', 'Baumwolle', 'Teppich', 'Marshmallow', 'Samt', 'Schwamm', 'Seide', 'Decke', 'Feder', 'Moos', 'Katzenfell', 'Quark'] },
+  { f: 'Nenne etwas Hartes.', a: ['Stein', 'Beton', 'Metall', 'Diamant', 'Knochen', 'Nussschale', 'Ziegel', 'Eis', 'Marmor', 'Keks', 'Porzellan', 'Backstein'] },
+  { f: 'Nenne etwas Langes.', a: ['Schlange', 'Zug', 'Fluss', 'Brücke', 'Autobahn', 'Giraffenhals', 'Regenwurm', 'Band', 'Schal', 'Kabel', 'Weg', 'Tunnel'] },
+  { f: 'Nenne etwas Kleines.', a: ['Ameise', 'Krümel', 'Erbse', 'Knopf', 'Stecknadel', 'Mücke', 'Sandkorn', 'Reiskorn', 'Punkt', 'Perle', 'Puzzlestück', 'Gänseblümchen', 'Daumennagel'] },
+  { f: 'Nenne etwas Stacheliges.', a: ['Kaktus', 'Igel', 'Seeigel', 'Rose', 'Distel', 'Nadel', 'Dorn', 'Brombeere', 'Stachelbeere', 'Fischgräte', 'Kaktusfeige', 'Kiefernnadel'] },
+  { f: 'Nenne etwas Lautes.', a: ['Feuerwerk', 'Gewitter', 'Kreissäge', 'Rockkonzert', 'Sirene', 'Flugzeug', 'Rasenmäher', 'Wecker', 'Hundebellen', 'Baustelle', 'Trommeln', 'Donner', 'Motorrad'] },
+  { f: 'Nenne etwas, das glänzt.', a: ['Gold', 'Silber', 'Diamant', 'Spiegel', 'Schnee', 'Sterne', 'Glas', 'Chrom', 'Schmuck', 'Glitzer', 'Alufolie', 'Kronleuchter'] },
+  { f: 'Nenne etwas, das duftet.', a: ['Blumen', 'Kaffee', 'Parfum', 'Frisches Brot', 'Kerze', 'Tannenbaum', 'Vanille', 'Zitrone', 'Sommerregen', 'Kräuter', 'Seife', 'Gewürze'] },
+  { f: 'Nenne etwas, das brummt.', a: ['Biene', 'Hummel', 'Kühlschrank', 'Motor', 'Bär', 'Staubsauger', 'Ventilator', 'Waschmaschine', 'Rasenmäher', 'Drohne', 'Lautsprecher', 'Bass'] },
+  { f: 'Nenne etwas Grünes.', a: ['Gras', 'Baum', 'Gurke', 'Frosch', 'Wald', 'Klee', 'Salat', 'Spinat', 'Kiwi', 'Blatt', 'Zucchini', 'Moos', 'Tanne', 'Erbse'] },
+  { f: 'Nenne etwas Blaues.', a: ['Himmel', 'Meer', 'Jeans', 'Kornblume', 'Veilchen', 'Schwimmbecken', 'Tinte', 'Eisberg', 'Pfeilgiftfrosch', 'Blauwal', 'Blaubeere', 'Blaulicht'] },
+  { f: 'Nenne etwas Rotes.', a: ['Erdbeere', 'Feuer', 'Tomate', 'Rose', 'Kirsche', 'Roter Apfel', 'Feuerwehrauto', 'Paprika', 'Himbeere', 'Fliegenpilz', 'Blut', 'Postkasten'] },
+  { f: 'Nenne etwas Gelbes.', a: ['Sonne', 'Banane', 'Zitrone', 'Käse', 'Honig', 'Gold', 'Mais', 'Sonnenblume', 'Küken', 'Gelbe Karte', 'Warnweste', 'Schwamm'] },
+  { f: 'Nenne etwas Weißes.', a: ['Schnee', 'Milch', 'Wolke', 'Papier', 'Zucker', 'Kreide', 'Schwan', 'Ei', 'Zahn', 'Taube', 'Reif', 'Kissen'] },
+  { f: 'Nenne etwas Schwarzes.', a: ['Kohle', 'Nacht', 'Tinte', 'Schwarzer Kaffee', 'Asphalt', 'Katze', 'Pinguin', 'Schiefer', 'Kakao', 'Pfeffer', 'Reifen', 'Regenschirm'] },
+  { f: 'Nenne etwas Rundes.', a: ['Ball', 'Mond', 'Teller', 'Münze', 'Rad', 'Uhr', 'Apfel', 'Ballon', 'Knopf', 'Ring', 'Sonne', 'Bonbon', 'Erbse', 'Keks'] },
+  { f: 'Nenne etwas mit Streifen.', a: ['Zebra', 'Zebrastreifen', 'Wassermelone', 'Biene', 'Regenbogen', 'Barcode', 'Ringelhemd', 'Gestreifte Socken', 'Sonnenhut', 'Waffel', 'Aal', 'Ringeltaube'] },
+  { f: 'Nenne etwas mit Punkten.', a: ['Marienkäfer', 'Spielwürfel', 'Domino', 'Punktekleid', 'Sternenhimmel', 'Lineal', 'Kalender', 'Fußball', 'Zahlenreihe', 'Punktesammeln', 'Bingo', 'Rechnung'] },
+  { f: 'Nenne etwas, das man kneten kann.', a: ['Knete', 'Teig', 'Kaugummi', 'Modelliermasse', 'Brotteig', 'Pizzateig', 'Schlamm', 'Wachs', 'Tonerde', 'Fondant', 'Marzipan', 'Salzteig'] },
+  { f: 'Nenne etwas, das piepst.', a: ['Mikrowelle', 'Wecker', 'Eieruhr', 'Handy', 'Rauchmelder', 'Herzmonitor', 'Backofen', 'Auto', 'Drohne', 'Echolot', 'Fischfinder', 'Fledermaus'] },
+  { f: 'Nenne etwas, das klingelt.', a: ['Türklingel', 'Fahrradklingel', 'Kirchenglocke', 'Wecker', 'Handy', 'Schulglocke', 'Kuhglocke', 'Alarmanlage', 'Glockenspiel', 'Eiswagen', 'Katzenschelle', 'Handglocke'] },
+  { f: 'Nenne etwas, das du täglich benutzt.', a: ['Zahnbürste', 'Handtuch', 'Handy', 'Besteck', 'Spiegel', 'Seife', 'Kamm', 'Schlüssel', 'Brille', 'Taschentuch', 'Wasserglas', 'Haarbürste', 'Kaffeetasse', 'Kleidung'] },
+  { f: 'Nenne etwas, das man schiebt.', a: ['Kinderwagen', 'Einkaufswagen', 'Schrank', 'Auto', 'Mopp', 'Schubkarre', 'Tür', 'Schlitten', 'Skateboard', 'Rollator', 'Buggy', 'Koffer', 'Bobbycar', 'Staubsauger'] },
+  { f: 'Nenne etwas, das man zieht.', a: ['Tür', 'Zahn', 'Bollerwagen', 'Koffer', 'Schnürsenkel', 'Jalousie', 'Vorhang', 'Unkraut', 'Schublade', 'Schlitten', 'Netzstecker', 'Angel'] },
+  { f: 'Nenne etwas, das man wirft.', a: ['Ball', 'Schneeball', 'Stein', 'Münze', 'Würfel', 'Angelhaken', 'Netz', 'Frisbee', 'Ring', 'Kissen', 'Konfetti', 'Lasso'] },
+  { f: 'Nenne etwas, das man fängt.', a: ['Ball', 'Fisch', 'Erkältung', 'Bus', 'Zug', 'Flug', 'Frisbee', 'Schneeflocke', 'Blick', 'Zeit', 'Aufmerksamkeit', 'Fehler'] },
+  { f: 'Nenne etwas, das man teilt.', a: ['Pizza', 'Kuchen', 'Spielzeug', 'Geheimnis', 'Erlebnis', 'Zimmer', 'Kopfhörer', 'Buch', 'Regenschirm', 'Brot', 'Fahrrad', 'Arbeit'] },
+  { f: 'Nenne einen Grund zum Lachen.', a: ['Witz', 'Kitzeln', 'Clown', 'Video', 'Comic', 'Sketch', 'Erinnerung', 'Scherzfrage', 'Lachflash', 'Zaubertrick', 'Tierszene', 'Verkleidung'] },
+  { f: 'Was machst du im Advent?', a: ['Kalender öffnen', 'Plätzchen backen', 'Kerzen anzünden', 'Geschenke kaufen', 'Lieder singen', 'Basteln', 'Weihnachtsmarkt', 'Kinderpunsch', 'Adventskranz', 'Briefe schreiben', 'Zimmer schmücken', 'Wünsche sammeln'] },
+  { f: 'Was schmückst du an Weihnachten?', a: ['Tannenbaum', 'Kerzen', 'Lichterketten', 'Kugeln', 'Lametta', 'Weihnachtsstern', 'Kranz', 'Krippe', 'Strohsterne', 'Engel', 'Adventskalender', 'Zuckerstange', 'Schneekugel', 'Girlande'] },
+  { f: 'Was gibt es an Weihnachten zu essen?', a: ['Gans', 'Kartoffelsalat', 'Würstchen', 'Plätzchen', 'Stollen', 'Lebkuchen', 'Braten', 'Rotkohl', 'Klöße', 'Ente', 'Raclette', 'Fondue', 'Spekulatius', 'Vanillekipferl'] },
+  { f: 'Was machst du an Silvester?', a: ['Feuerwerk', 'Sekt stoßen', 'Bleigießen', 'Raclette', 'Party', 'Countdown zählen', 'Dinner for One', 'Raketen', 'Wünsche', 'Neujahrsvorsätze', 'Konfetti', 'Singen'] },
+  { f: 'Was machst du an Ostern?', a: ['Eier färben', 'Eier suchen', 'Osterfeuer', 'Osterhase', 'Osternest', 'Osterfrühstück', 'Spazierengehen', 'Eier verstecken', 'Lamm backen', 'Basteln', 'Eiertitschen', 'Zweige stecken'] },
+  { f: 'Was schenkst du zum Geburtstag?', a: ['Blumen', 'Bücher', 'Gutscheine', 'Spielzeug', 'Kerze', 'Schokolade', 'Schmuck', 'Kleidung', 'Selbstgebasteltes', 'Plüschtiere', 'Fotoalbum', 'Becher', 'Süßigkeiten', 'Puzzle'] },
+  { f: 'Was gehört auf einen Kindergeburtstag?', a: ['Luftballons', 'Würstchen', 'Kuchen', 'Spiele', 'Schatzsuche', 'Eierlaufen', 'Topfschlagen', 'Blinde Kuh', 'Torte', 'Sackhüpfen', 'Seilspringen', 'Basteln', 'Musikstühle', 'Partymützen'] },
+  { f: 'Nenne ein Elektrogerät fürs Wohnzimmer.', a: ['Fernseher', 'Radio', 'Konsole', 'Lautsprecher', 'Soundbar', 'Streamingbox', 'HiFi-Anlage', 'Beamer', 'Ventilator', 'Standuhr', 'Bilderrahmen', 'DVD-Player', 'Receiver', 'Stehlampe'] },
+  { f: 'Nenne eine Maschine für den Haushalt.', a: ['Waschmaschine', 'Spülmaschine', 'Trockner', 'Staubsauger', 'Rasenmäher', 'Kaffeemaschine', 'Mixer', 'Nähmaschine', 'Bohrmaschine', 'Eierkocher', 'Küchenmaschine', 'Entsafter', 'Fritteuse', 'Brotbackautomat'] },
+  { f: 'Was machst du mit dem Handy?', a: ['Telefonieren', 'Chatten', 'Fotos machen', 'Musik hören', 'Spiele spielen', 'Navigieren', 'Wecken', 'Notizen', 'Videos schauen', 'Kalender', 'Rechnen', 'Übersetzen', 'Stoppuhr', 'Taschenlampe'] },
+  { f: 'Nenne etwas aus Papier.', a: ['Buch', 'Zeitung', 'Brief', 'Zeitschrift', 'Papierflieger', 'Taschentuch', 'Serviette', 'Kalender', 'Karte', 'Notizzettel', 'Verpackung', 'Origami', 'Papiertüte', 'Faltprospekt'] },
+  { f: 'Nenne einen Beruf auf dem Bau.', a: ['Maurer', 'Dachdecker', 'Zimmermann', 'Elektriker', 'Klempner', 'Maler', 'Kranführer', 'Straßenbauer', 'Architekt', 'Bauarbeiter', 'Vermesser', 'Glaser', 'Gerüstbauer', 'Tiefbauer'] },
+  { f: 'Nenne etwas, das man sammelt.', a: ['Briefmarken', 'Münzen', 'Steine', 'Muscheln', 'Sticker', 'Bücher', 'Schallplatten', 'Comics', 'Autogramme', 'Fossilien', 'Anhänger', 'Korken', 'Teetassen', 'Modellautos'] },
+  { f: 'Was machst du vor dem Schlafengehen?', a: ['Zähne putzen', 'Pyjama anziehen', 'Lesen', 'Vorlesen', 'Musik hören', 'Tagebuch', 'Lüften', 'Kuscheltier holen', 'Licht ausmachen', 'Wecker stellen', 'Schlaflied summen', 'Träumen'] },
+  { f: 'Nenne etwas, das man zählt.', a: ['Schafe', 'Geld', 'Punkte', 'Kalorien', 'Schritte', 'Sterne', 'Tage', 'Besucher', 'Stimmen', 'Fehler', 'Karten', 'Sekunden', 'Jahre', 'Wiederholungen'] },
+  { f: 'Nenne etwas, das leuchtet.', a: ['Sonne', 'Lampe', 'Stern', 'Kerze', 'Feuer', 'Glühwürmchen', 'Taschenlampe', 'Blitz', 'Laterne', 'Bildschirm', 'Leuchtturm', 'Mond', 'Neonlicht', 'Streichholz'] },
+  { f: 'Nenne etwas Kaltes.', a: ['Eis', 'Schnee', 'Eiswürfel', 'Eiscreme', 'Kühlschrank', 'Frost', 'Gletscher', 'Klimaanlage', 'Eistee', 'Eisberg', 'Iglu', 'Nordsee', 'Winter', 'Hagel'] },
+  { f: 'Nenne etwas Heißes.', a: ['Sonne', 'Feuer', 'Ofen', 'Suppe', 'Tee', 'Herd', 'Bügeleisen', 'Sauna', 'Grill', 'Kamin', 'Kerze', 'Lava', 'Backofen', 'Sommer'] },
+  { f: 'Nenne etwas mit Wasser.', a: ['Meer', 'Fluss', 'See', 'Regen', 'Wasserfall', 'Dusche', 'Badewanne', 'Schwimmbecken', 'Teich', 'Bach', 'Gießkanne', 'Brunnen', 'Leitungswasser', 'Sprinkler'] },
+  { f: 'Warum stehst du früh auf?', a: ['Schule', 'Arbeit', 'Sonnenaufgang', 'Sport', 'Frühstück', 'Urlaub', 'Baby', 'Hund', 'Zug', 'Zahnarzt', 'Wochenmarkt', 'Angeln', 'Fähre', 'Wecker'] },
+  { f: 'Was machst du im Schwimmbad?', a: ['Schwimmen', 'Springen', 'Tauchen', 'Rutschen', 'Wasserball', 'Sonnenbaden', 'Schnorcheln', 'Planschen', 'Bahnen schwimmen', 'Kopfsprung', 'Brettspringen', 'Augen zuhalten'] },
+];
+
 /* ---- 5x7 Pixel-Font ---- */
 const FONT = {
   'A': ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
@@ -285,11 +409,196 @@ const KEY_LAUF = 'tr_lauf';
 const KEY_TON = 'tr_ton';
 
 /* ============================================================
+   Reine Spiellogik (auch in tests/ nutzbar)
+   ============================================================ */
+
+function hashString(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function zufallAus(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function mische(liste, rand) {
+  const kopie = liste.slice();
+  for (let i = kopie.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [kopie[i], kopie[j]] = [kopie[j], kopie[i]];
+  }
+  return kopie;
+}
+
+/* Fragen deterministisch aus dem Datum (Daily) bzw. Datum + Runde (Infinite). */
+function fragenFuerTag(datum) {
+  const rand = zufallAus(hashString(datum + '|daily'));
+  const reihenfolge = mische(FRAGEN.map((_, i) => i), rand);
+  return reihenfolge.slice(0, FRAGEN_PRO_RUNDE).map((i) => FRAGEN[i]);
+}
+
+function fragenFuerRunde(datum, runde) {
+  const rand = zufallAus(hashString(datum + '|infinite|' + runde));
+  const reihenfolge = mische(FRAGEN.map((_, i) => i), rand);
+  const start = (runde - 1) * FRAGEN_PRO_RUNDE;
+  return reihenfolge.slice(start, start + FRAGEN_PRO_RUNDE).map((i) => FRAGEN[i]);
+}
+
+function normalisiere(text) {
+  let s = String(text).toLowerCase().trim();
+  s = s
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss')
+    .replace(/[.,;:!?¡¿"'’„“”()\[\]\-–—\/]/g, ' ')
+    .replace(/^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines)\s+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s;
+}
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  let vorherige = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) vorherige[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    const aktuelle = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const kosten = a[i - 1] === b[j - 1] ? 0 : 1;
+      aktuelle[j] = Math.min(
+        aktuelle[j - 1] + 1,
+        vorherige[j] + 1,
+        vorherige[j - 1] + kosten
+      );
+    }
+    vorherige = aktuelle;
+  }
+  return vorherige[b.length];
+}
+
+function tolerierteDistanz(laenge) {
+  if (laenge >= 9) return 2;
+  if (laenge >= 5) return 1;
+  return 0;
+}
+
+/* Erster passender Treffer zaehlt: erst exakt, dann mit Tippfehler-Toleranz. */
+function findeTreffer(antworten, eingabe) {
+  const n = normalisiere(eingabe);
+  if (!n) return null;
+  for (const antwort of antworten) {
+    if (normalisiere(antwort.name) === n) return antwort;
+  }
+  for (const antwort of antworten) {
+    const ziel = normalisiere(antwort.name);
+    if (levenshtein(n, ziel) <= tolerierteDistanz(ziel.length)) return antwort;
+  }
+  return null;
+}
+
+function stufeFuer(prozent) {
+  for (const stufe of STUFEN) {
+    if (prozent >= stufe.minProzent) return stufe;
+  }
+  return STUFEN[STUFEN.length - 1];
+}
+
+function punkteZuMeter(punkte) {
+  return punkte * PUNKTE_PRO_METER;
+}
+
+function dauerFuerMeter(meter) {
+  return Math.min(DAUER_MAX_MS, Math.max(DAUER_MIN_MS, DAUER_MIN_MS + meter * DAUER_MS_PRO_METER));
+}
+
+function fallstreckePx(meter) {
+  return meter * PIXEL_PRO_METER;
+}
+
+function zoneFuerMeter(meter) {
+  for (const zone of ZONEN) {
+    if (meter >= zone.ab && meter <= zone.bis) return zone;
+  }
+  return ZONEN[ZONEN.length - 1];
+}
+
+/* Prozent-Schaetzwerte: Rang 0 = haeufigste Antwort (30 %), abfallend bis 0,1 %. */
+const PROZENT_START = 30;
+const PROZENT_ENDE = 0.1;
+
+function prozentFuerRang(rang, anzahl) {
+  if (anzahl <= 1) return PROZENT_START;
+  const quotient = Math.pow(PROZENT_ENDE / PROZENT_START, 1 / (anzahl - 1));
+  return Math.round(PROZENT_START * Math.pow(quotient, rang) * 100) / 100;
+}
+
+function antwortenVon(frage) {
+  return frage.a.map((name, rang) => ({ name, prozent: prozentFuerRang(rang, frage.a.length) }));
+}
+
+function pruefeFragen() {
+  const fehler = [];
+  if (FRAGEN.length < 120) {
+    fehler.push('Nur ' + FRAGEN.length + ' Fragen, mindestens 120 noetig');
+  }
+  const fragenTexte = new Set();
+  let minAntworten = Infinity;
+  let maxAntworten = 0;
+  FRAGEN.forEach((frage, index) => {
+    if (!frage.f || fragenTexte.has(frage.f)) {
+      fehler.push('Frage ' + index + ': fehlender oder doppelter Fragetext');
+    }
+    fragenTexte.add(frage.f);
+    if (!Array.isArray(frage.a) || frage.a.length < 12 || frage.a.length > 25) {
+      fehler.push('Frage ' + index + ' ("' + frage.f + '"): ' + (frage.a ? frage.a.length : 0) + ' Antworten, 12 bis 25 noetig');
+      return;
+    }
+    minAntworten = Math.min(minAntworten, frage.a.length);
+    maxAntworten = Math.max(maxAntworten, frage.a.length);
+    const eindeutig = new Set(frage.a.map(normalisiere));
+    if (eindeutig.size !== frage.a.length) {
+      fehler.push('Frage ' + index + ' ("' + frage.f + '"): doppelte Antworten');
+    }
+    let vorheriges = Infinity;
+    frage.a.forEach((name, rang) => {
+      const prozent = prozentFuerRang(rang, frage.a.length);
+      if (!(prozent > 0) || prozent >= vorheriges) {
+        fehler.push('Frage ' + index + ' ("' + frage.f + '"): ungueltiger Prozentwert bei "' + name + '"');
+      }
+      vorheriges = prozent;
+    });
+  });
+  if (fehler.length) {
+    console.error('pruefeFragen: ' + fehler.length + ' Fehler');
+    fehler.forEach((f) => console.error(' - ' + f));
+    return false;
+  }
+  console.log('pruefeFragen: ok – ' + FRAGEN.length + ' Fragen, je ' + minAntworten + ' bis ' + maxAntworten + ' Antworten');
+  return true;
+}
+
+/* ============================================================
    Browser-Teil
    ============================================================ */
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {
 
   const reduzierteBewegung = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  window.pruefeFragen = pruefeFragen;
 
   function ctxVon(id, breite, hoehe) {
     const canvas = document.getElementById(id);
@@ -437,5 +746,23 @@ if (typeof module !== 'undefined' && module.exports) {
     MAX_RUNDEN_INFINITE,
     berlinDatum,
     pixelTextBreite,
+    hashString,
+    zufallAus,
+    mische,
+    fragenFuerTag,
+    fragenFuerRunde,
+    normalisiere,
+    levenshtein,
+    tolerierteDistanz,
+    findeTreffer,
+    stufeFuer,
+    punkteZuMeter,
+    dauerFuerMeter,
+    fallstreckePx,
+    zoneFuerMeter,
+    prozentFuerRang,
+    antwortenVon,
+    pruefeFragen,
+    FRAGEN,
   };
 }
