@@ -75,6 +75,14 @@ pruefe('Tippfehler 1 bei 6 Buchstaben toleriert', s.findeTreffer(antworten, 'Ban
 pruefe('Kein Treffer bei Unsinn', s.findeTreffer(antworten, 'qwertz') === null);
 gleich('Erster passender Treffer zählt', s.findeTreffer(antworten, 'Erdbeerf').name, 'Erdbeere');
 
+/* 4b. Grosszuegiger Abgleich */
+const mehrwort = s.antwortenVon({ a: ['Gebrannte Mandeln', 'Kartoffelsalat', 'Gummibärchen'] });
+pruefe('Plural erlaubt', s.findeTreffer(antworten, 'Erdbeeren') !== null);
+pruefe('Singular erlaubt', s.findeTreffer(mehrwort, 'Gummibärchens') !== null);
+pruefe('Wortreihenfolge egal', s.findeTreffer(mehrwort, 'Mandeln gebrannte') !== null);
+pruefe('Praefix ab 5 Buchstaben', s.findeTreffer(antworten, 'Schoko') === null && s.findeTreffer(mehrwort, 'Gummi') !== null);
+pruefe('Praefix unter 5 Buchstaben abgelehnt', s.findeTreffer(mehrwort, 'Gumm') === null);
+
 /* 5. Punkte und Meter */
 gleich('Gewöhnlich ab 10 %', s.stufeFuer(10).name, 'Gewöhnlich');
 gleich('Ungewöhnlich unter 10 %', s.stufeFuer(9.9).name, 'Ungewöhnlich');
@@ -102,9 +110,9 @@ pruefe('Mindestens 120 Fragen', s.FRAGEN.length >= 120);
 pruefe('pruefeFragen besteht', s.pruefeFragen() === true);
 let alleImBereich = true;
 for (const frage of s.FRAGEN) {
-  if (frage.a.length < 22 || frage.a.length > 32) alleImBereich = false;
+  if (frage.a.length < 45 || frage.a.length > 65) alleImBereich = false;
 }
-pruefe('Je 22 bis 32 Antworten', alleImBereich);
+pruefe('Je 45 bis 65 Antworten', alleImBereich);
 
 /* Synonyme: Ziel muss in den Antworten liegen, Quelle darf nicht selbst Antwort sein */
 let alleSynOk = true;
