@@ -751,12 +751,6 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     }
   }
 
-  if (document.getElementById('titel')) {
-    initStartseite();
-  } else if (document.getElementById('ui')) {
-    initSpielseite();
-  }
-
   /* ---- Spielseite: Ablauf, Timer, Eingabe ---- */
   const spiel = {
     modus: null,
@@ -1756,6 +1750,13 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     } else {
       zeichneMesser(meterNeu);
     }
+  }
+
+  /* ---- Start: je nach Seite initialisieren ---- */
+  if (document.getElementById('titel')) {
+    initStartseite();
+  } else if (document.getElementById('ui')) {
+    initSpielseite();
   }
 }
 
