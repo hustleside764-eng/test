@@ -887,7 +887,11 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   function nachAntwort(meterAlt, meterNeu, stufeIndex) {
     spiel.meter = meterNeu;
     zeichneMesser(spiel.meter);
-    if (typeof weltFaelle === 'function' && stufeIndex >= 0) {
+    if (stufeIndex < 0) {
+      weltZittern(() => weiter());
+      return;
+    }
+    if (typeof weltFaelle === 'function') {
       weltFaelle(meterAlt, meterNeu, stufeIndex, () => weiter());
     } else {
       window.setTimeout(weiter, 700);
@@ -1061,16 +1065,428 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     return breite;
   }
 
+  /* ---- Fallanimation (Herzstück) ---- */
+  const GESCHWINDIGKEITSLINIEN_STUFE = [0, 0, 4, 8, 16];
+  const WACKELN_STUFE = [0, 0, 1, 3, 5];
+  const STAUB_STUFE = [6, 8, 12, 18, 24];
+  const RINGE_STUFE = [0, 1, 2, 2, 3];
+  const NACHSCHIEBEN_PX = 8;
+
+  const fall = {
+    aktiv: false,
+    meterAlt: 0,
+    meterDiff: 0,
+    stufe: 0,
+    start: 0,
+    dauer: 0,
+    phase: 'fall',
+    phaseStart: 0,
+    fertig: null,
+    pixiPx: 0,
+    kameraPx: 0,
+    letzterZonenIndex: 0,
+    letzterTick: -1,
+    linien: [],
+    blasen: [],
+    staub: [],
+    funkten: [],
+    ringe: [],
+    schockwelle: 0,
+    wackelFrames: 0,
+    blitzFrames: 0,
+    letzterBlitz: 0,
+    text: null,
+    textBis: 0,
+    zonenBlitz: null,
+    zonenBlitzBis: 0,
+  };
+
+  /* ---- Klang (Web Audio, Schritt 7 füllt die Klänge) ---- */
+  const klang = {
+    fallTone: () => {},
+    zone: () => {},
+    tick: () => {},
+    landung: () => {},
+  };
+
+  function weltZittern(fertig) {
+    if (reduzierteBewegung) {
+      if (fertig) window.setTimeout(fertig, 300);
+      return;
+    }
+    let frames = 1;
+    const zittere = () => {
+      const ctx = welt.ctx;
+      ctx.save();
+      ctx.translate(4, 0);
+      zeichneWelt();
+      ctx.restore();
+      frames--;
+      if (frames > 0) {
+        window.requestAnimationFrame(zittere);
+      } else if (fertig) {
+        window.setTimeout(fertig, 250);
+      }
+    };
+    zittere();
+  }
+
+  function weltFaelle(meterAlt, meterNeu, stufeIndex, fertig) {
+    if (reduzierteBewegung) {
+      welt.pixiMeter = meterNeu;
+      welt.kameraMeter = meterNeu;
+      if (elemente) zeichneMesser(meterNeu);
+      if (fertig) fertig();
+      return;
+    }
+    starteFall(meterAlt, meterNeu, stufeIndex, fertig);
+  }
+
+  function starteFall(meterAlt, meterNeu, stufeIndex, fertig) {
+    fall.aktiv = true;
+    fall.meterAlt = meterAlt;
+    fall.meterDiff = meterNeu - meterAlt;
+    fall.stufe = stufeIndex;
+    fall.dauer = dauerFuerMeter(meterNeu - meterAlt);
+    fall.fertig = fertig;
+    fall.phase = stufeIndex === 4 ? 'anlauf' : 'fall';
+    fall.phaseStart = performance.now();
+    fall.start = fall.phaseStart;
+    fall.pixiPx = meterAlt * PIXEL_PRO_METER;
+    fall.kameraPx = fall.pixiPx;
+    fall.letzterZonenIndex = ZONEN.indexOf(zoneFuerMeter(meterAlt));
+    fall.letzterTick = Math.floor(meterAlt / 10) * 10;
+    fall.linien = [];
+    fall.blasen = welt.blasen.map((bl) => ({ x: bl.x, y: bl.y, groesse: bl.groesse }));
+    fall.staub = [];
+    fall.funkten = [];
+    fall.ringe = [];
+    fall.schockwelle = 0;
+    fall.wackelFrames = 0;
+    fall.blitzFrames = 0;
+    fall.text = null;
+    fall.zonenBlitz = null;
+    welt.laeuft = true;
+  }
+
+  function fallFortschritt(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    if (t < 0.25) {
+      const u = t / 0.25;
+      return u * u * 0.25;
+    }
+    if (t < 0.8) {
+      return 0.25 + (t - 0.25);
+    }
+    const u = (t - 0.8) / 0.2;
+    return 0.8 + (1 - (1 - u) * (1 - u)) * 0.2;
+  }
+
+  function fallSchritt(jetzt) {
+    const h = welt.canvas.height;
+
+    if (fall.phase === 'anlauf') {
+      if (jetzt - fall.phaseStart >= 400) {
+        fall.phase = 'fall';
+        fall.start = jetzt;
+        klang.fallTone(fall.stufe, fall.dauer);
+      }
+      zeichneFallSzene(jetzt, 0);
+      return;
+    }
+
+    if (fall.phase === 'fall') {
+      const t = Math.min(1, (jetzt - fall.start) / fall.dauer);
+      const p = fallFortschritt(t);
+      const meterJetzt = fall.meterAlt + p * fall.meterDiff;
+      fall.pixiPx = runde4(meterJetzt * PIXEL_PRO_METER);
+
+      const zielKamera = fall.stufe === 3 ? fall.pixiPx + 40 : fall.pixiPx;
+      const lag = fall.stufe === 3 ? 0.12 : 1;
+      fall.kameraPx = runde4(fall.kameraPx + (zielKamera - fall.kameraPx) * lag);
+
+      const tempo = ((fall.meterDiff * PIXEL_PRO_METER) / (fall.dauer / FRAME_MS)) * p + 4;
+      aktualisiereFallEffekte(h, tempo, jetzt);
+
+      pruefeZonenwechsel(meterJetzt, jetzt);
+      pruefeTiefenTick(meterJetzt);
+
+      if (t >= 1) {
+        fall.phase = 'nachschieben';
+        fall.phaseStart = jetzt;
+      }
+      zeichneFallSzene(jetzt, 0);
+      return;
+    }
+
+    if (fall.phase === 'nachschieben') {
+      const schritt = Math.floor((jetzt - fall.phaseStart) / FRAME_MS);
+      const extra = schritt < 2 ? NACHSCHIEBEN_PX : 0;
+      fall.pixiPx = runde4((fall.meterAlt + fall.meterDiff) * PIXEL_PRO_METER + extra);
+      aktualisiereFallEffekte(h, 4, jetzt);
+      if (schritt >= 3) {
+        fall.phase = 'landung';
+        fall.phaseStart = jetzt;
+        starteLandung(jetzt);
+      }
+      zeichneFallSzene(jetzt, 0);
+      return;
+    }
+
+    if (fall.phase === 'landung') {
+      const verstrichen = jetzt - fall.phaseStart;
+      aktualisiereLandungsEffekte(verstrichen);
+      const wackelIndex = Math.floor(verstrichen / FRAME_MS);
+      if (fall.wackelFrames > 0 && wackelIndex !== fall.letztesWackeln) {
+        fall.letztesWackeln = wackelIndex;
+        fall.wackelFrames--;
+      }
+      zeichneFallSzene(jetzt, fall.wackelFrames > 0 ? (fall.wackelFrames % 2 === 0 ? 4 : -4) : 0);
+      const fertigIn = 900;
+      if (verstrichen >= fertigIn) {
+        fall.aktiv = false;
+        welt.pixiMeter = fall.meterAlt + fall.meterDiff;
+        welt.kameraMeter = welt.pixiMeter;
+        const fertig = fall.fertig;
+        fall.fertig = null;
+        if (fertig) fertig();
+      }
+    }
+  }
+
+  function aktualisiereFallEffekte(h, tempo, jetzt) {
+    const zielLinien = GESCHWINDIGKEITSLINIEN_STUFE[fall.stufe];
+    while (fall.linien.length < zielLinien) {
+      fall.linien.push({ x: Math.random(), y: h + 8 });
+    }
+    while (fall.linien.length > zielLinien) fall.linien.pop();
+    for (const linie of fall.linien) {
+      linie.y -= tempo * 1.2 + 12;
+      if (linie.y < -16) {
+        linie.y = h + Math.random() * 24;
+        linie.x = Math.random();
+      }
+    }
+
+    for (const blase of fall.blasen) {
+      blase.y -= (blase.tempo * 0.02 + (tempo / h) * 0.8);
+      if (blase.y < -0.02) {
+        blase.y = 1.02;
+        blase.x = Math.random();
+      }
+    }
+  }
+
+  function pruefeZonenwechsel(meterJetzt, jetzt) {
+    const index = ZONEN.indexOf(zoneFuerMeter(meterJetzt));
+    if (index !== fall.letzterZonenIndex) {
+      fall.letzterZonenIndex = index;
+      fall.zonenBlitz = ZONEN[index].name;
+      fall.zonenBlitzBis = jetzt + 600;
+      klang.zone();
+    }
+  }
+
+  function pruefeTiefenTick(meterJetzt) {
+    const zehner = Math.floor(meterJetzt / 10) * 10;
+    if (zehner > fall.letzterTick) {
+      fall.letzterTick = zehner;
+      zeichneMesser(Math.min(zehner, fall.meterAlt + fall.meterDiff));
+      klang.tick();
+    }
+  }
+
+  function starteLandung(jetzt) {
+    const stufe = fall.stufe;
+    fall.wackelFrames = WACKELN_STUFE[stufe];
+    fall.letztesWackeln = -1;
+    const anzahl = STAUB_STUFE[stufe];
+    const b = welt.canvas.width;
+    for (let i = 0; i < anzahl; i++) {
+      fall.staub.push({
+        x: b / 2 + (Math.random() - 0.5) * 96,
+        y: welt.canvas.height / 2 + 24 + Math.random() * 16,
+        vx: (Math.random() - 0.5) * 3,
+        vy: -Math.random() * 2,
+      });
+    }
+    for (let i = 0; i < RINGE_STUFE[stufe]; i++) {
+      fall.ringe.push({ start: i * 120, groesse: 0 });
+    }
+    if (stufe === 4) {
+      fall.schockwelle = 1;
+      for (let i = 0; i < 48; i++) {
+        fall.funkten.push({
+          x: b / 2,
+          y: welt.canvas.height / 2,
+          vx: Math.cos((i / 48) * Math.PI * 2) * (2 + Math.random() * 3),
+          vy: Math.sin((i / 48) * Math.PI * 2) * (2 + Math.random() * 3),
+        });
+      }
+    }
+    if ((stufe === 3 || stufe === 4) && jetzt - fall.letzterBlitz > 1000) {
+      fall.blitzFrames = 1;
+      fall.letzterBlitz = jetzt;
+    }
+    const namen = ['GEWOEHNLICH', 'UNGEWOEHNLICH', 'SELTEN', 'SEHR SELTEN', 'EINMALIG'];
+    const meter = STUFEN[stufe].meter;
+    fall.text = namen[stufe] + ' +' + meter + ' m';
+    fall.textBis = jetzt + 900;
+    welt.pixiBild = PIXI_BILDER.blinzeln[0];
+    klang.landung(stufe);
+  }
+
+  function aktualisiereLandungsEffekte(verstrichen) {
+    for (const staubkorn of fall.staub) {
+      staubkorn.x += staubkorn.vx;
+      staubkorn.y += staubkorn.vy;
+      staubkorn.vy += 0.2;
+    }
+    for (const funke of fall.funkten) {
+      funke.x += funke.vx;
+      funke.y += funke.vy;
+      funke.vy += 0.15;
+    }
+    for (const ring of fall.ringe) {
+      if (verstrichen >= ring.start) ring.groesse += 4;
+    }
+    if (fall.schockwelle > 0) {
+      fall.schockwelle = 1 + Math.floor(verstrichen / (900 / 8));
+      if (fall.schockwelle > 9) fall.schockwelle = 0;
+    }
+  }
+
+  function zeichneFallSzene(jetzt, wackelOffset) {
+    const ctx = welt.ctx;
+    const b = welt.canvas.width;
+    const h = welt.canvas.height;
+    ctx.save();
+    if (wackelOffset) {
+      ctx.translate(wackelOffset, wackelOffset * 0.5);
+    }
+
+    const zone = zoneFuerMeter((fall.kameraPx) / PIXEL_PRO_METER);
+    ctx.fillStyle = zone.wasser;
+    ctx.fillRect(-8, -8, b + 16, h + 16);
+
+    if (fall.phase === 'anlauf') {
+      const u = Math.min(1, (jetzt - fall.phaseStart) / 400);
+      ctx.fillStyle = 'rgba(3,10,18,' + (0.6 * u).toFixed(3) + ')';
+      ctx.fillRect(0, 0, b, h);
+      ctx.restore();
+      return;
+    }
+
+    zeichneEbene(ctx, welt.fernDeko, 0.25, fall.kameraPx, b, h, 'rgba(232,244,248,0.10)');
+    zeichneEbene(ctx, welt.mittelDeko, 0.6, fall.kameraPx, b, h, 'rgba(232,244,248,0.18)');
+
+    for (const grenze of ZONENGRENZEN) {
+      const y = runde4(grenze * PIXEL_PRO_METER - fall.kameraPx + h / 2 - 24);
+      if (y >= -32 && y <= h + 32) {
+        zeichneZonenlinie(ctx, y, b, grenze);
+      }
+    }
+
+    for (const bewohner of welt.bewohner) {
+      const y = runde4(bewohner.meter * PIXEL_PRO_METER - fall.kameraPx + h / 2 - 24);
+      if (y >= -32 && y <= h + 32) {
+        zeichneBewohner(ctx, bewohner, runde4(bewohner.xFaktor * b), y);
+      }
+    }
+
+    ctx.fillStyle = FARBEN.text;
+    ctx.globalAlpha = 0.5;
+    for (const linie of fall.linien) {
+      ctx.fillRect(runde4(linie.x * b), runde4(linie.y), 2, 8);
+    }
+    ctx.globalAlpha = 1;
+
+    for (const blase of fall.blasen) {
+      ctx.fillStyle = FARBEN.text;
+      ctx.globalAlpha = 0.3;
+      ctx.fillRect(runde4(blase.x * b), runde4(blase.y * h), blase.groesse, blase.groesse);
+      ctx.globalAlpha = 1;
+    }
+
+    const pixiSkala = 4;
+    const pixiX = runde4(b / 2 - 6 * pixiSkala);
+    const pixiY = runde4(fall.pixiPx - fall.kameraPx + h / 2 - 24);
+    let bild = PIXI_BILDER.fall[Math.floor(jetzt / 90) % 3];
+    if (fall.phase === 'landung') {
+      bild = PIXI_BILDER.blinzeln[0];
+    }
+    zeichneSprite(ctx, bild, PIXI_FARBE, pixiX, pixiY, pixiSkala);
+
+    for (const staubkorn of fall.staub) {
+      ctx.fillStyle = FARBEN.text;
+      ctx.fillRect(runde4(staubkorn.x), runde4(staubkorn.y), 4, 4);
+    }
+
+    for (const ring of fall.ringe) {
+      if (ring.groesse > 0) {
+        zeichneRing(ctx, b / 2, h / 2, ring.groesse, FARBEN.akzent);
+      }
+    }
+
+    if (fall.schockwelle > 0 && fall.schockwelle <= 8) {
+      const groesse = fall.schockwelle * 16;
+      zeichneRing(ctx, b / 2, h / 2, groesse, FARBEN.akzent, 8);
+    }
+
+    for (const funke of fall.funkten) {
+      ctx.fillStyle = FARBEN.akzent;
+      ctx.fillRect(runde4(funke.x), runde4(funke.y), 4, 4);
+    }
+
+    if (fall.zonenBlitz && jetzt < fall.zonenBlitzBis) {
+      pixelText(ctx, fall.zonenBlitz, 12, h / 2 - 40, 2, FARBEN.akzent);
+    } else {
+      fall.zonenBlitz = null;
+    }
+
+    if (fall.text && jetzt < fall.textBis) {
+      const breite = pixelTextBreite(fall.text, 2);
+      pixelText(ctx, fall.text, Math.max(4, (b - breite) / 2), 16, 2, FARBEN.akzent);
+    }
+
+    if (fall.blitzFrames > 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(0, 0, b, h);
+      fall.blitzFrames = 0;
+    }
+
+    ctx.restore();
+  }
+
+  function zeichneRing(ctx, x, y, groesse, farbe, blockGroesse) {
+    const bs = blockGroesse || 4;
+    const halb = groesse;
+    ctx.fillStyle = farbe;
+    for (let dx = -halb; dx <= halb; dx += bs * 2) {
+      ctx.fillRect(runde4(x + dx), runde4(y - halb), bs, bs);
+      ctx.fillRect(runde4(x + dx), runde4(y + halb), bs, bs);
+    }
+    for (let dy = -halb; dy <= halb; dy += bs * 2) {
+      ctx.fillRect(runde4(x - halb), runde4(y + dy), bs, bs);
+      ctx.fillRect(runde4(x + halb), runde4(y + dy), bs, bs);
+    }
+  }
+
   function weltLoop(zeit) {
     if (!welt.laeuft) return;
     if (zeit - welt.letzterFrame >= FRAME_MS) {
       welt.letzterFrame = zeit;
       welt.frameZaehler++;
-      welt.kameraMeter = welt.pixiMeter;
-      welt.pixiBild = welt.frameZaehler % 96 < 6
-        ? PIXI_BILDER.blinzeln[0]
-        : PIXI_BILDER.schweben[Math.floor(welt.frameZaehler / 24) % 2];
-      zeichneWelt();
+      if (fall.aktiv) {
+        fallSchritt(zeit);
+      } else {
+        welt.kameraMeter = welt.pixiMeter;
+        welt.pixiBild = welt.frameZaehler % 96 < 6
+          ? PIXI_BILDER.blinzeln[0]
+          : PIXI_BILDER.schweben[Math.floor(welt.frameZaehler / 24) % 2];
+        zeichneWelt();
+      }
     }
     window.requestAnimationFrame(weltLoop);
   }
