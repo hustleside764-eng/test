@@ -792,6 +792,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     }
 
     initWelt(spiel.datum, modus);
+    initTon();
     zeichneMesser(0);
 
     if (modus === 'daily') {
@@ -880,6 +881,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     spiel.zeilen.push(null);
     zeigeStatus('Nicht beantwortet', 'fehler');
     elemente.eingabe.classList.add('fehler');
+    klang.timeout();
     nachAntwort(spiel.meter, spiel.meter, -1);
   }
 
@@ -1101,13 +1103,121 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     zonenBlitzBis: 0,
   };
 
-  /* ---- Klang (Web Audio, Schritt 7 füllt die Klänge) ---- */
-  const klang = {
-    fallTone: () => {},
-    zone: () => {},
-    tick: () => {},
-    landung: () => {},
-  };
+  /* ---- Klang (Web Audio, square/triangle, Lautstärke 0,15) ---- */
+  const klang = (() => {
+    let audioCtx = null;
+    let an = lese(KEY_TON) !== false;
+
+    function sicherstelle() {
+      if (!an) return false;
+      if (!audioCtx) {
+        try {
+          const Konstruktor = window.AudioContext || window.webkitAudioContext;
+          audioCtx = Konstruktor ? new Konstruktor() : null;
+        } catch (e) {
+          audioCtx = null;
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx !== null;
+    }
+
+    function ton(frequenz, dauerS, typ, lautstaerke, zielFrequenz) {
+      if (!sicherstelle()) return;
+      try {
+        const oszillator = audioCtx.createOscillator();
+        const verstaerker = audioCtx.createGain();
+        oszillator.type = typ || 'square';
+        oszillator.frequency.setValueAtTime(frequenz, audioCtx.currentTime);
+        if (zielFrequenz) {
+          oszillator.frequency.exponentialRampToValueAtTime(zielFrequenz, audioCtx.currentTime + dauerS);
+        }
+        verstaerker.gain.setValueAtTime(lautstaerke || 0.15, audioCtx.currentTime);
+        verstaerker.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dauerS);
+        oszillator.connect(verstaerker);
+        verstaerker.connect(audioCtx.destination);
+        oszillator.start();
+        oszillator.stop(audioCtx.currentTime + dauerS);
+      } catch (e) {
+        /* Ton ist optional */
+      }
+    }
+
+    function fanfare() {
+      const folge = [330, 415, 494, 660, 830, 990];
+      folge.forEach((f, i) => {
+        window.setTimeout(() => ton(f, 0.14, 'triangle'), i * 110);
+      });
+    }
+
+    return {
+      klick: () => ton(880, 0.03, 'square', 0.08),
+      tick: () => ton(1400, 0.02, 'square', 0.08),
+      zone: () => ton(520, 0.15, 'triangle', 0.12, 300),
+      fallTone: (stufe, dauerMs) => ton(500 + stufe * 100, dauerMs / 1000, 'triangle', 0.12, 110),
+      landung: (stufe) => {
+        ton(90, 0.12, 'square', 0.15);
+        if (stufe === 4) fanfare();
+      },
+      timeout: () => ton(160, 0.2, 'square', 0.1, 90),
+      get an() { return an; },
+      umschalten() {
+        an = !an;
+        schreibe(KEY_TON, an);
+        return an;
+      },
+    };
+  })();
+
+  const TON_SYMBOL_AN = [
+    '....1.....',
+    '...11..2..',
+    '.1111.2...',
+    '.1111.2.2.',
+    '.1111.2.2.',
+    '.1111.2...',
+    '...11..2..',
+    '....1.....',
+  ];
+
+  const TON_SYMBOL_AUS = [
+    '....1.....',
+    '...11.....',
+    '.1111.3.3.',
+    '.1111..3..',
+    '.1111..3..',
+    '.1111.3.3.',
+    '...11.....',
+    '....1.....',
+  ];
+
+  function zeichneTonSymbol() {
+    const { canvas, ctx } = ctxVon('ton-symbol', 10, 8);
+    skaliereCanvas(canvas, 20, 16);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    zeichneSprite(ctx, klang.an ? TON_SYMBOL_AN : TON_SYMBOL_AUS, {
+      1: FARBEN.text,
+      2: FARBEN.akzent,
+      3: FARBEN.fehler,
+    }, 0, 0, 2);
+  }
+
+  function initTon() {
+    zeichneTonSymbol();
+    const knopf = document.getElementById('ton');
+    knopf.classList.toggle('aus', !klang.an);
+    knopf.addEventListener('click', () => {
+      const an = klang.umschalten();
+      knopf.classList.toggle('aus', !an);
+      zeichneTonSymbol();
+      if (an) klang.klick();
+    });
+    elemente.eingabe.addEventListener('input', () => {
+      klang.klick();
+    });
+  }
 
   function weltZittern(fertig) {
     if (reduzierteBewegung) {
@@ -1302,6 +1412,9 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     fall.wackelFrames = WACKELN_STUFE[stufe];
     fall.letztesWackeln = -1;
     const anzahl = STAUB_STUFE[stufe];
+    if (stufe === 0) {
+      fall.blasen.push({ x: 0.5 + (Math.random() - 0.5) * 0.2, y: 0.7, groesse: 4, tempo: 0.6 });
+    }
     const b = welt.canvas.width;
     for (let i = 0; i < anzahl; i++) {
       fall.staub.push({
