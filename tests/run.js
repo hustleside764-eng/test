@@ -102,9 +102,27 @@ pruefe('Mindestens 120 Fragen', s.FRAGEN.length >= 120);
 pruefe('pruefeFragen besteht', s.pruefeFragen() === true);
 let alleImBereich = true;
 for (const frage of s.FRAGEN) {
-  if (frage.a.length < 12 || frage.a.length > 25) alleImBereich = false;
+  if (frage.a.length < 22 || frage.a.length > 32) alleImBereich = false;
 }
-pruefe('Je 12 bis 25 Antworten', alleImBereich);
+pruefe('Je 22 bis 32 Antworten', alleImBereich);
+
+/* Synonyme: Ziel muss in den Antworten liegen, Quelle darf nicht selbst Antwort sein */
+let alleSynOk = true;
+for (const frage of s.FRAGEN) {
+  if (!frage.syn) continue;
+  const antworten = new Set(frage.a.map(s.normalisiere));
+  for (const [von, zu] of Object.entries(frage.syn)) {
+    if (!antworten.has(s.normalisiere(zu)) || antworten.has(s.normalisiere(von))) alleSynOk = false;
+  }
+}
+pruefe('Synonyme gueltig', alleSynOk);
+pruefe('Synonym-Treffer ueber alt-Feld', (() => {
+  const frage = s.FRAGEN.find((f) => f.syn && Object.keys(f.syn).length > 0);
+  if (!frage) return false;
+  const von = Object.keys(frage.syn)[0];
+  const liste = s.antwortenVon(frage);
+  return s.findeTreffer(liste, von) !== null && s.findeTreffer(liste, von.toUpperCase()) !== null;
+})());
 
 /* 8. Prozent-Schätzwerte */
 const prozent = s.antwortenVon({ a: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'] });
